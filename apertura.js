@@ -52,21 +52,23 @@ const pr=g.createProgram();g.attachShader(pr,comp(g.VERTEX_SHADER,'attribute vec
 g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(pr,0,'a');g.vertexAttribPointer(g.getAttribLocation(pr,'a'),2,g.FLOAT,false,0,0);
 const U=n=>g.getUniformLocation(pr,n),un={R:U('R'),M:U('M'),L:U('L'),P:U('P'),T:U('T'),K:U('K')};g.uniform1i(U('A'),0);g.uniform1i(U('B'),1);
 const tela=(n,src)=>new Promise((ok,no)=>{const i=new Image();i.onerror=no;i.onload=()=>{try{g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,i);for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);ok()}catch(e){no(e)}};i.src=src});
-let W=0,H=0,s=1,F0=[0,0,1,1],mx=0,my=0,lx=0,ly=0,tx=null,ty=null,energia=0,vista=true,pronto=false,passo=1,lenti=0,visti=0,prima=0,avvio=0,pesanti=0,t0=performance.now();
+let W=0,H=0,s=1,F0=[0,0,1,1],mx=0,my=0,lx=0,ly=0,tx=null,ty=null,energia=0,vista=true,pronto=false,passo=1,lenti=0,visti=0,prima=0,controlli=0,t0=performance.now();
 const misura=()=>{const r=c.getBoundingClientRect();W=r.width;H=r.height;s=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2.3e6/(W*H)))*passo;c.width=W*s;c.height=H*s;g.viewport(0,0,c.width,c.height);
  const[x,y,w,h]=posto(W,H);F0=[x*s,y*s,w*s,h*s]};
 addEventListener('resize',()=>{misura();if(fermo&&pronto)requestAnimationFrame(giro)});misura();
 addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();if(e.clientY>r.bottom)return;tx=e.clientX-r.left;ty=e.clientY-r.top;energia=Math.min(1,energia+.05)},{passive:true});
 new IntersectionObserver(v=>{vista=v[0].isIntersecting;if(vista)requestAnimationFrame(giro)}).observe(c);
 
-const giro=n=>{if(!vista||!pronto)return;const t=(n-t0)/1000;avvio||=n;
- if(!prova&&prima&&n-avvio<6000&&n-prima>110&&++pesanti>3){rinuncia();return}
- if(prima&&n-prima<400){visti++;if(n-prima>27)lenti++;if(visti===45){if(lenti>22){if(passo>.5){passo*=.72;misura()}else if(!prova){rinuncia();return}}visti=lenti=0}}prima=n;
+const disegna=n=>{const t=(n-t0)/1000;
  const px=tx??W*(.42+.26*Math.sin(t*.42)),py=ty??H*(.34+.15*Math.sin(t*.61+1)),e=fermo?1:.07;lx+=(px-lx)*e;ly+=(py-ly)*e;mx+=((px/W*2-1)-mx)*e*.8;my+=((py/H*2-1)-my)*e*.8;energia*=.985;
- g.uniform2f(un.R,c.width,c.height);g.uniform2f(un.M,mx,my);g.uniform2f(un.L,lx*s,ly*s);g.uniform4f(un.P,...F0);g.uniform1f(un.T,fermo?6:t);g.uniform1f(un.K,energia);g.drawArrays(g.TRIANGLES,0,3);
- if(!fermo)requestAnimationFrame(giro)};
+ g.uniform2f(un.R,c.width,c.height);g.uniform2f(un.M,mx,my);g.uniform2f(un.L,lx*s,ly*s);g.uniform4f(un.P,...F0);g.uniform1f(un.T,fermo?6:t);g.uniform1f(un.K,energia);g.drawArrays(g.TRIANGLES,0,3);};
+const giro=n=>{if(!vista||!pronto)return;
+ if(prima&&n-prima<400){visti++;if(n-prima>27)lenti++;if(visti===45){if(lenti>22&&controlli++<4){const ms=costo();if(ms>17&&passo>.5){passo=Math.max(.5,passo*Math.sqrt(15/ms));misura()}}visti=lenti=0}}prima=n;
+ disegna(n);if(!fermo)requestAnimationFrame(giro)};
 lx=innerWidth*.45;ly=innerHeight*.3;
-Promise.all([tela(0,'img/campana.webp'),tela(1,'img/rilievo.webp')]).then(()=>{if(!g.getProgramParameter(pr,g.LINK_STATUS))throw 0;pronto=true;requestAnimationFrame(n=>{giro(n);c.classList.add('viva');setTimeout(()=>$('ferma').style.visibility='hidden',1200)})}).catch(()=>c.remove());
+const costo=()=>{const px=new Uint8Array(4);let m=1e9;for(let i=0;i<4;i++){const a=performance.now();disegna(a);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);if(i)m=Math.min(m,performance.now()-a)}return m};
+Promise.all([tela(0,'img/campana.webp'),tela(1,'img/rilievo.webp')]).then(()=>{if(!g.getProgramParameter(pr,g.LINK_STATUS))throw 0;const ms=costo();if(!prova&&ms>70){rinuncia();return}if(ms>17){passo=Math.max(.5,Math.sqrt(15/ms));misura()}
+pronto=true;requestAnimationFrame(n=>{giro(n);c.classList.add('viva');setTimeout(()=>$('ferma').style.visibility='hidden',1200)})}).catch(()=>c.remove());
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();pronto=false;c.remove();$('ferma').style.visibility='visible'});
 };
 const via=()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(scena,{timeout:1500});document.readyState==='complete'?via():addEventListener('load',via);
