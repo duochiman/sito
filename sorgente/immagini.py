@@ -1,0 +1,48 @@
+# Dalle copie grandi (2000-2600 px, senza dati personali) alle immagini del sito. Le foto originali restano sul PC di Marco, in sito/foto:
+# D_ = «Foto disco», B_ = primo fotografo (Bari, aprile 2025), L_ = Lecce (novembre 2025), N_ = registrazione di Monopoli (14/12/2026). Il numero e' quello del file.
+import sys,pathlib
+from PIL import Image
+G=pathlib.Path('/home/claude/sito/grandi'); D=pathlib.Path('/home/claude/sito-github/img')
+def apri(k): return Image.open(G/(k+'.jpg')).convert('RGB')
+def taglia(im,r):
+    w,h=im.size; return im.crop(tuple(round(v) for v in (r[0]*w,r[1]*h,r[2]*w,r[3]*h)))
+def salva(im,nome,lato_w=None,lato_h=None,q=82):
+    if lato_w and im.width>lato_w: im=im.resize((lato_w,round(im.height*lato_w/im.width)),Image.LANCZOS)
+    if lato_h and im.height>lato_h: im=im.resize((round(im.width*lato_h/im.height),lato_h),Image.LANCZOS)
+    p=D/(nome+'.webp'); im.save(p,quality=q,method=6); print(f'{nome:22s} {im.width}x{im.height} {p.stat().st_size/1024:6.0f} KB'); return im
+# --- foto delle pagine: nome, foto, taglio (sinistra, alto, destra, basso), larghezza
+P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINITIVA',(.125,.03,.815,1),1000),
+('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),
+('blu','D_INTERNO',(0,.045,1,.932),1000),
+('nero','D_INTERNO_NERO_2',(0,0,1,1),1900),('nero-v','D_INTERNO_NERO',(0,.05,1,.883),900),
+('sorriso','D_INTERNO_2',(0,.04,1,.90),1200),('sorriso-v','D_INTERNO_2',(.03,.115,1,.923),900),
+('due-sax','D_INTERNO_SINGOLO_2',(0,0,1,1),1500),
+('fogli','B_A_0855_Migliorata',(0,0,1,1),1900),('fogli-q','B_A_0855_Migliorata',(.17,.02,.85,1),1000),
+('sopra','L_09352',(0,0,1,1),1900),('sopra-v','L_09346',(0,.03,1,.863),900),
+('sorrisi','L_09526',(.185,0,.79,1),1000),
+('polittico','L_09175',(0,.06,1,.893),900),
+('studio','N_111',(0,0,1,1),1900),('studio-v','N_171',(0,.12,1,.953),900),
+('marco','N_96',(.03,.025,.97,.808),900),('camilla','N_138',(0,.15,1,.983),900)]
+# --- galleria: per ogni fila (computer) nome, foto, descrizione. Sul telefono le verticali vanno a due a due: in ogni gruppo sono in numero pari
+S=pathlib.Path('/home/claude/sito/foto_sito')
+GALLERIA=[('Ritratti',[[('g-cassaforte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano'),('g-blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto'),('g-sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei')],
+ [('g-nero','D_INTERNO_NERO_2','Camilla e Marco schiena contro schiena, il sax contralto in primo piano'),('g-due-sax','D_INTERNO_SINGOLO_2','Marco fra il sax soprano e il contralto')],
+ [('g-campana','B_Profilo_Facebook','Camilla tende la campana del sax verso chi guarda, accanto a Marco'),('g-fogli','B_A_0855_Migliorata','Camilla e Marco lanciano i fogli di una partitura')]]),
+('Dal vivo',[[('g-lecce-1','L_09179','Il duo suona davanti ai polittici del Museo Castromediano di Lecce'),('g-lecce-2','L_09175','Marco al sax soprano davanti a un polittico dorato'),('g-lecce-3','L_09355','Camilla al pianoforte, vista dall’alto')],
+ [('g-lecce-4','L_09346','Il duo e il pubblico a semicerchio, visti dall’alto'),('g-lecce-5','L_09362','Il duo in concerto visto dalla balconata del museo'),('g-lecce-6','L_09212','Camilla al pianoforte davanti a un polittico')],
+ [('g-lecce-7','L_09487','Camilla e Marco ridono fra gli applausi, in bianco e nero'),('g-lecce-8','L_09552','Camilla e Marco sorridono al pubblico')],
+ [('g-manfredonia','=manfredonia','Camilla e Marco dopo il concerto di Manfredonia'),('g-palco','=palco','Il duo a Il Palco in una Stanza, a Manfredonia'),('g-foggia','=foggia','Il duo sul palco dell’Auditorium Santa Chiara di Foggia, visto dalla galleria')]]),
+('In studio',[[('g-studio-1','N_126','Marco con il contralto e Camilla che ride al pianoforte, in una pausa della registrazione'),('g-studio-2','N_165','Marco suona davanti ai microfoni')],
+ [('g-studio-3','N_195','Marco al sax contralto'),('g-studio-4','N_54','Camilla al pianoforte di spalle, Marco sullo sfondo'),('g-studio-5','N_204','Le mani di Camilla sulla tastiera')],
+ [('g-studio-6','N_147','Le mani di Marco sul sax contralto'),('g-studio-7','N_219','Camilla al pianoforte, un braccio sollevato'),('g-studio-8','N_45','Camilla al pianoforte e Marco di fronte a lei')],
+ [('g-studio-9','N_156','Il sax in primo piano, Camilla a fuoco sullo sfondo'),('g-studio-10','N_189','Il duo in studio, pianoforte a coda e sax')]])]
+def foto(k): return Image.open(S/(k[1:]+'.jpg')).convert('RGB') if k[0]=='=' else apri(k)
+if __name__=='__main__':
+    solo=sys.argv[1:]
+    for n,k,r,w in P:
+        if not solo or n in solo: salva(taglia(apri(k),r),n,w)
+    if not solo or 'galleria' in solo:
+        for _,file in GALLERIA:
+            for f in file:
+                for n,k,_ in f:
+                    im=foto(k); salva(im,n,lato_h=600,q=78); im.thumbnail((1800,1800),Image.LANCZOS); salva(im,n+'-g',q=80)
