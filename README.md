@@ -2,8 +2,10 @@
 
 I file di questo archivio sono il sito: ogni modifica del ramo principale va online da sola in pochi minuti.
 
-- `index.html`, `chi-siamo.html`, `progetti.html`, `concerti.html`, `media.html`, `contacts.html`: le pagine, con gli stessi indirizzi del sito precedente (senza `.html`).
-- `stile.css`, `sito.js`, `apertura.js`: aspetto, menu e video, apertura in 3D.
-- `privacy-policy.html`: informativa. `sitemap.xml` e `robots.txt`: per i motori di ricerca.
+- Le pagine (`index.html`, `chi-siamo.html`, `progetti.html`, `concerti.html`, `media.html`, `contacts.html`, `privacy-policy.html`) hanno gli stessi indirizzi del sito precedente, senza `.html`.
+- `img`, `video`, `font`: immagini, filmato della pagina iniziale e caratteri.
+- `sorgente`: da qui si modifica il sito. I testi e le pagine stanno in `genera.py`, l'aspetto in `stile.css`, menu e video in `sito.js`, l'apertura in 3D in `apertura.js`.
+
+Dopo una modifica in `sorgente`, dalla cartella principale: `python3 sorgente/genera.py .` riscrive le pagine. Il giorno in cui il sito va su duochiman.com si aggiunge `--online`, che toglie il divieto ai motori di ricerca.
 
 L'archivio è pubblico: niente password, chiavi o dati personali qui dentro. Foto, testi e loghi sono del Duo Chiman, tutti i diritti riservati. I caratteri Fraunces e Inter hanno la licenza OFL (cartella `font`).

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /sorgente/
 
 Sitemap: https://duochiman.com/sitemap.xml
