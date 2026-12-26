@@ -12,7 +12,7 @@ def salva(im,nome,lato_w=None,lato_h=None,q=82):
     p=D/(nome+'.webp'); im.save(p,quality=q,method=6); print(f'{nome:22s} {im.width}x{im.height} {p.stat().st_size/1024:6.0f} KB'); return im
 # --- foto delle pagine: nome, foto, taglio (sinistra, alto, destra, basso), larghezza
 P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINITIVA',(.125,.03,.815,1),1000),
-('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),
+('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),('cassaforte-q','D_RETRO',(.085,.04,.535,.684),1000),
 ('blu','D_INTERNO',(0,.045,1,.932),1000),
 ('nero','D_INTERNO_NERO_2',(0,0,1,1),1900),('nero-v','D_INTERNO_NERO',(0,.05,1,.883),900),
 ('sorriso','D_INTERNO_2',(0,.04,1,.90),1200),('sorriso-v','D_INTERNO_2',(.03,.115,1,.923),900),

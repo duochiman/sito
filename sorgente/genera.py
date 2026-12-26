@@ -139,21 +139,21 @@ def scorri(v): return '<div>'+''.join(f'<span{" aria-hidden=true" if i>=len(v) e
 POSTO=(Q/'posto.js.txt').read_text(encoding='utf-8')
 corpo=f'''
 <header class="eroe" id="inizio">
-  <img class="ferma" id="ferma" src="img/campana.webp" srcset="img/campana.webp 1400w, img/campana-g.webp 2000w" sizes="(max-width:860px) 134vw, 92vw" alt="Camilla Chiga tende la campana del sax verso chi guarda, accanto a Marco Mancini" fetchpriority="high">
+  <img class="ferma" id="ferma" src="img/disco.webp" srcset="img/disco.webp 1300w, img/disco-g.webp 2100w" sizes="(max-aspect-ratio:95/100) 152vw, 85vw" alt="Marco apre una piccola cassaforte con dentro un violino e un flauto in miniatura, Camilla lo guarda con il sax soprano in mano" width="3024" height="2012" fetchpriority="high">
   <script>
   {POSTO}
   </script>
   <canvas id="scena" aria-hidden="true"></canvas>
   <div class="largo">
-    <h1>Opere <em>riflesse</em> dalla vibrazione dell’oro e del legno</h1>
-    <p class="nomi">Duo Chiman: Marco Mancini, saxofono. Camilla Chiga, pianoforte.</p>
+    <h1><span>Duo</span> <span>Chiman</span></h1>
+    <p class="nomi">Marco Mancini, saxofono<br>Camilla Chiga, pianoforte</p>
     <div class="riga"><a class="tasto pieno" href="media">Guarda e ascolta</a><a class="tasto" href="concerti">Tutti i concerti</a></div>
     <div class="prossimo" data-p><span>Prossimo concerto</span><b data-v="g">{DATE[0]["g"]}</b><span data-v="b">{DATE[0]["b"]}</span></div>
   </div>
 </header>
 <section class="duo" id="duo"><div class="largo">
   <div class="piani tre sale"><img src="img/blu.webp" alt="Camilla con il sax soprano e Marco con il contralto" {mis('blu')} loading="lazy"></div>
-  <div class="sale"><h2>Il riflesso di opere originali</h2>
+  <div class="sale"><h2>Opere <em>riflesse</em> dalla vibrazione dell’oro e del legno</h2>
   <p>Il duo nasce per proporre opere originali riadattate per saxofono e pianoforte. Da un lato rompe gli schemi abituali della tradizione, dall’altro rispecchia l’essenza della formazione.</p>
   <p>Due artisti che fanno dell’intensità e della profondità i propri alberi maestri, in cerca di una vibrante intesa con il pubblico. Hanno inciso per Da Vinci Classics, Digressione Music e Moto Armonico Records.</p>
   <a class="tasto altro" href="chi-siamo">Conosci il duo</a></div>
@@ -162,7 +162,7 @@ corpo=f'''
 <section class="progetti" id="progetti"><div class="largo">
   <h2 class="sale">Due programmi da concerto</h2>
   <div class="carte">
-    <article class="carta tre sale"><img src="img/fronte-q.webp" alt="Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano" {mis('fronte-q')} loading="lazy"><div><h3><a href="progetti">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e la n. 2 di Sergej Prokofiev, per sax soprano.</p></div></article>
+    <article class="carta tre sale"><img src="img/cassaforte-q.webp" alt="Un violino e un flauto in miniatura, illuminati d’oro dentro la cassaforte" {mis('cassaforte-q')} loading="lazy"><div><h3><a href="progetti">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e la n. 2 di Sergej Prokofiev, per sax soprano.</p></div></article>
     <article class="carta tre sale"><img src="img/fogli-q.webp" alt="Camilla e Marco lanciano verso chi guarda i fogli di una partitura" {mis('fogli-q')} loading="lazy"><div><h3><a href="progetti#reflects-francais">Reflects Français<br><em>dal Sogno alla Danza</em></a></h3><p>Il programma più virtuoso: «Nuée ardente» di Vincent David, la «Sonata à la manière de Francis Poulenc» di Wijnand van Klaveren e una trascrizione ardita, «Le Bœuf sur le toit» di Darius Milhaud.</p></div></article>
   </div>
 </div></section>
@@ -221,6 +221,7 @@ corpo=testata('Il Duo','Marco Mancini al saxofono, Camilla Chiga al pianoforte.'
 pagina('chi-siamo','Il Duo: Marco Mancini e Camilla Chiga | Duo Chiman','Il curriculum del Duo Chiman: Camilla Chiga, pianoforte, e Marco Mancini, saxofono. Il disco per Da Vinci Classics, i premi del 2026, i concerti.',corpo,[GRUPPO],foto=('nero','nero-v'))
 
 # ---------------------------------------------------------------- progetti
+VIDEO_NUEE=''   # il codice del video di YouTube: quello dopo youtu.be/ . Finché è vuoto la scena dice che il video sta arrivando
 def lett(id_,img,et,piccolo=True): return f'<button class="lettore{" piccolo" if piccolo else ""}" data-yt="{id_}" aria-label="{et}"><i><img src="img/{img}.webp" alt="" width="508" height="904" loading="lazy"></i></button>'
 corpo=testata('Progetti',f'<h2 class="met" id="metamorfosi-sonore">{MET}</h2><p>Il progetto di punta del duo, che lo accompagna sin dalle origini: due celebri sonate del repertorio violinistico e flautistico, riproposte per saxofono e pianoforte.</p>','fronte','fronte-q','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano','0% 40%','50% 0','min(70%,1229px)','programma-foto')+f'''
 <section class="fascia sonate"><div class="largo coppia">
@@ -238,6 +239,11 @@ corpo=testata('Progetti',f'<h2 class="met" id="metamorfosi-sonore">{MET}</h2><p>
     <li class="sale"><span class="chi">Wijnand van Klaveren</span><span class="cosa">Sonata à la manière de Francis Poulenc<span>Per saxofono contralto e pianoforte.</span></span></li>
     <li class="sale"><span class="chi">Darius Milhaud</span><span class="cosa">Le Bœuf sur le toit<span>Trascrizione per saxofono e pianoforte.</span></span></li>
   </ul>
+</div></section>
+<section class="scena" id="nuee-ardente"><div class="palco">
+  <div class="telo">{quadro('nube','nube-tel','Marco suona il sax contralto e Camilla al pianoforte alza un braccio, durante la registrazione','loading="lazy"')}<canvas aria-hidden="true"></canvas></div>
+  <div class="insegna"><p>Vincent David</p><h2><span>Nuée</span> <span>ardente</span></h2>{'' if VIDEO_NUEE else '<p class="presto">Il video arriva nei prossimi giorni</p>'}</div>
+  {f'<button class="avvia" data-yt="{VIDEO_NUEE}" aria-label="Guarda il video: Vincent David, Nuée ardente"></button>' if VIDEO_NUEE else ''}
 </div></section>
 {INVITO}{LUCE}
 '''

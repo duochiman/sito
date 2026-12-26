@@ -35,4 +35,13 @@ const luce=$('luce');if(luce){const foto=[...tutti('.muro a')],posto=luce.firstE
  luce.addEventListener('close',()=>posto.innerHTML='')}
 // sul telefono ogni gruppo di foto si apre per intero con un tocco
 tutti('.muro').forEach(m=>{const resto=[...m.querySelectorAll('.fila')].slice(2).reduce((s,f)=>s+f.children.length,0);if(!resto)return;const b=document.createElement('button');b.className='tasto piu';b.textContent=`Altre ${resto} foto`;b.onclick=()=>m.classList.add('tutto');m.append(b)});
+// Nuée ardente: il riquadro si apre con lo scorrimento; dentro salgono braci, solo mentre si vede
+const nuee=$('nuee-ardente');if(nuee){const palco=nuee.firstElementChild,b=nuee.querySelector('.avvia');
+ if(b)b.onclick=()=>{palco.classList.add('aperto');palco.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0" title="${b.getAttribute('aria-label')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`)};
+ if(!fermo){const apri=()=>{const r=nuee.getBoundingClientRect(),H=innerHeight,g=innerWidth>860;let a=g?(H*.8-r.top)/(H*1.28):(H*.98-r.top)/(H*.62);a=Math.max(0,Math.min(1,a));nuee.style.setProperty('--a',(a*a*(3-2*a)).toFixed(4))};addEventListener('scroll',apri,{passive:true});addEventListener('resize',apri);apri();
+  const c=nuee.querySelector('canvas'),x=c.getContext('2d'),f=document.createElement('canvas');f.width=f.height=32;const y=f.getContext('2d'),q=y.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'rgba(255,236,190,1)');q.addColorStop(.18,'rgba(255,170,70,.85)');q.addColorStop(.5,'rgba(255,92,24,.22)');q.addColorStop(1,'rgba(255,70,10,0)');y.fillStyle=q;y.fillRect(0,0,32,32);
+  let W=0,H=0,s=1,vede=false,t0=0;const caso=Math.random,B=Array.from({length:74},()=>({x:caso(),y:caso(),z:caso(),v:.035+caso()*.075,f:caso()*7})),misura=()=>{s=Math.min(devicePixelRatio||1,1.5);W=c.clientWidth;H=c.clientHeight;c.width=W*s;c.height=H*s};
+  const giro=n=>{if(!vede)return;requestAnimationFrame(giro);const d=Math.min(.05,(n-t0)/1000);t0=n;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+   for(const p of B){p.y-=p.v*d*(1+p.z);p.f+=d*(1+p.z);if(p.y<-.04){p.y=1.04;p.x=caso()}const r=(1.6+p.z*p.z*9)*W/1300+1.2,X=(p.x+Math.sin(p.f*.9)*.018+Math.sin(p.f*.37)*.03)*W,Y=p.y*H;x.globalAlpha=Math.max(0,Math.min(1,p.y*1.25))*(.45+.5*Math.sin(p.f*3+p.x*9)**2);x.drawImage(f,X-r*2,Y-r*2,r*4,r*4)}x.globalAlpha=1};
+  addEventListener('resize',()=>vede&&misura());new IntersectionObserver(v=>{const e=v[0].isIntersecting;if(e&&!vede){vede=true;misura();t0=performance.now();requestAnimationFrame(giro)}else vede=e}).observe(c)}}
 }

@@ -1,4 +1,6 @@
 // la foto ferma e la scena in 3D stanno nello stesso punto: così il passaggio non si vede
-  const posto=(W,H)=>{const a=1400/949;let h,w,x,y;if(W/H<.95){w=W*1.34;h=w/a;x=-w*.055;y=Math.max(56,H*.07)}else{h=H*.93;w=h*a;if(w<W*.72){w=W*.72;h=w/a}x=Math.min(W-w*.97,W*.24);y=-H*.018}return[x,y,w,h]};
+  const posto=(W,H)=>{const a=3024/2012;let w,h,x,y;if(W/H<.95){w=W/.66;h=w/a;x=-w*.14;y=Math.max(54,H*.055)}else{w=Math.min((H-14)*a,W*.92);h=w/a;x=W-w*.828;y=14}return[x,y,w,h]};
   const metti=()=>{const i=document.getElementById('ferma'),r=i.parentElement.getBoundingClientRect(),[x,y,w,h]=posto(r.width,r.height);Object.assign(i.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})};
   metti();addEventListener('resize',metti);
+  // la cassaforte parte al buio: se il 3D non arriva in tempo, compare la foto
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){const e=document.getElementById('inizio');e.classList.add('attesa');window.scade=setTimeout(()=>e.classList.remove('attesa'),3600)}
