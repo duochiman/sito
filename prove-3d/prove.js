@@ -12,15 +12,16 @@ const passo=q=>{gira=0;const dt=Math.min(.05,(q-prima)/1000||.016);prima=q;let v
 const sveglia=()=>{if(!gira)gira=requestAnimationFrame(passo)};
 window.prove={tempi,scene};
 // fotogrammi calcolati prima, disegnati su un canvas; fra due vicini si sfuma
-const filmato=(cv,nomi,cop=[.5,.5])=>{const c=cv.getContext('2d',{alpha:false}),im=nomi.map(()=>null);let n=0,ult=-9;
+const filmato=(cv,nomi,cop=[.5,.5],vede=0)=>{ // vede: quota della larghezza che non si taglia mai, anche nelle finestre alte
+  const c=cv.getContext('2d',{alpha:false}),im=nomi.map(()=>null);let n=0,ult=-9;
   const ordine=nomi.map((_,i)=>i).sort((a,b)=>(a%8?a%4?a%2?3:2:1:0)-(b%8?b%4?b%2?3:2:1:0)||a-b),carica=()=>{if(!ordine.length)return;const i=ordine.shift(),m=new Image;m.decoding='async';m.onload=()=>{im[i]=m;n++;ult=-9;carica()};m.onerror=carica;m.src=nomi[i]};for(let k=0;k<5;k++)carica();
   const vicino=i=>{for(let k=0;k<nomi.length;k++){if(im[i-k])return i-k;if(im[i+k])return i+k}return -1};
-  const metti=(m,a)=>{const w=cv.width,h=cv.height,s=Math.max(w/m.naturalWidth,h/m.naturalHeight),W=m.naturalWidth*s,H=m.naturalHeight*s;c.globalAlpha=a;c.drawImage(m,(w-W)*cop[0],(h-H)*cop[1],W,H);c.globalAlpha=1};
+  const metti=(m,a)=>{const w=cv.width,h=cv.height,s=Math.min(Math.max(w/m.naturalWidth,h/m.naturalHeight),vede?w/(vede*m.naturalWidth):9),W=m.naturalWidth*s,H=m.naturalHeight*s;c.globalAlpha=a;c.drawImage(m,(w-W)*cop[0],H<h?0:(h-H)*cop[1],W,H);if(H<h){const g=c.createLinearGradient(0,H*.86,0,H);g.addColorStop(0,'rgba(9,8,7,0)');g.addColorStop(1,'#090807');c.fillStyle=g;c.fillRect(0,H*.86,w,H*.14+1);c.fillStyle='#090807';c.fillRect(0,H,w,h-H)}c.globalAlpha=1};
   return x=>{const d=Math.min(1.5,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;ult=-9}
     const f=x*(nomi.length-1);if(Math.abs(f-ult)<.004||!n)return;ult=f;const i=Math.floor(f),a=vicino(i),b=im[i+1]?i+1:-1;if(a<0)return;metti(im[a],1);if(b>=0&&a===i&&f-i>.01)metti(im[b],f-i)}};
 const nomi=(d,n)=>Array.from({length:n},(_,i)=>`${d}/${String(i).padStart(3,'0')}.webp`);
 
-scena('s1',s=>{const f=filmato($('c1'),nomi('piano',60));let x=0;return dt=>{const v=quanto(s);x+=(v-x)*(1-Math.exp(-dt*9));f(fermo?v:x)}});
+scena('s1',s=>{const f=filmato($('c1'),nomi('piano',60),[.5,.5],innerWidth<761?0:.87);let x=0;return dt=>{const v=quanto(s);x+=(v-x)*(1-Math.exp(-dt*9));f(fermo?v:x)}});
 
 scena('s2',s=>{const cv=$('c2'),f=filmato(cv,nomi('campana',24),[.62,.5]);let x=.2,v=.2,mano=0;cv.style.touchAction='pan-y';
   s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));mano=performance.now()});
