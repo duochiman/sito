@@ -30,7 +30,8 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 .quadro{position:absolute;z-index:2;left:50%;top:44%;width:min(62vw,980px);aspect-ratio:16/9;transform:translate(-50%,-50%) scale(calc(.72 + .28*var(--a,0)));opacity:clamp(0,calc((var(--a,0) - .30)*2.4),1);border-radius:6px;overflow:hidden;box-shadow:0 0 120px rgba(255,120,30,calc(.55*var(--a,0)))}
 .quadro img{width:100%;height:100%;object-fit:cover}.quadro span{position:absolute;inset:0;display:grid;place-items:center}.quadro i{width:76px;height:76px;border-radius:50%;background:var(--oro);display:grid;place-items:center}.quadro i::after{content:"";border-left:20px solid #1b1408;border-block:12px solid transparent;margin-left:6px}
 .coda{padding:clamp(60px,12vh,120px) var(--lato);max-width:1280px;margin:auto}.coda h2{font-size:clamp(30px,4vw,54px)}.coda p{margin-top:16px;color:#dbd0bf}
-@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}.dice{padding-top:90px}}
+@media(min-width:761px){.tel{display:none}}
+@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}#c6{height:auto!important;aspect-ratio:16/10;top:20%!important;bottom:auto!important;object-position:50% 50%!important}.dice{padding-top:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -38,7 +39,7 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 <header class="testa"><h1>Sei prove 3D per il sito</h1><p>Sono scene vere, non disegni di come verrebbero. Scorri piano, tocca, ascolta. Poi scrivimi in chat i numeri che ti piacciono.</p></header>
 
 <section class="scena" id="s1" style="height:340vh"><div class="fermo"><canvas id="c1" aria-label="Corde di rame di un pianoforte; poi il nome Duo Chiman, fuso in rilievo nel telaio dorato"></canvas>
-<div class="dice"><div><b>1</b><h2>Dentro il pianoforte</h2><p>Scorri: le corde vibrano, il fuoco si sposta e arriva sul vostro nome, fuso nel telaio.<small>Pagina iniziale, prima di «Opere riflesse dalla vibrazione dell’oro e del legno».</small></p></div></div></div></section>
+<div class="dice"><div><b>1</b><h2>Dentro il pianoforte</h2><p>Scorri: le corde vibrano, il fuoco si sposta e arriva sul vostro nome, fuso nel telaio.<small>Pagina iniziale, prima di «Opere riflesse dalla vibrazione dell’oro e del legno».<span class="tel"> Quello definitivo, sul telefono, sarà verticale e a tutto schermo.</span></small></p></div></div></div></section>
 
 <div class="aria"></div>
 <section class="scena" id="s2"><div class="fermo"><canvas id="c2" aria-label="La campana di un sax dorato con il monogramma del duo inciso fra fiori e foglie"></canvas>
@@ -59,9 +60,9 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 
 <div class="aria"></div>
 <section class="scena" id="s6"><div class="fermo"><img id="c6" src="disco.webp" alt="Il disco in piedi su un piano nero lucido: la custodia con la foto del duo e il CD con i riflessi d’arcobaleno" loading="lazy" style="object-fit:cover;object-position:52% 40%">
-<div class="dice"><div><b>6</b><h2>Il disco</h2><p>Da gennaio, il CD da girare con le dita, con i riflessi veri di un disco.<small>Pagina iniziale e pagina del disco. La copertina è di prova: serve quella definitiva.</small></p></div></div></div></section>
+<div class="dice"><div><b>6</b><h2>Il disco</h2><p>Da gennaio il CD nel sito, da girare con le dita. Qui è un’immagine ferma.<small>Pagina iniziale e pagina del disco. La copertina è di prova: serve quella definitiva.</small></p></div></div></div></section>
 
 <footer class="coda"><h2>Dimmi i numeri</h2><p>Oppure dimmi che cosa cambieresti: colori, velocità, inquadrature. Questa pagina è nascosta a Google e non è collegata al resto del sito.</p></footer>
-<script src="nastro.js?v=26230056"></script><script src="partitura.js?v=26230056"></script><script src="metamorfosi.js?v=26230056"></script><script src="nuee.js?v=26230056"></script><script src="prove.js?v=26230056"></script>
+<script src="nastro.js?v=26233703"></script><script src="partitura.js?v=26233703"></script><script src="metamorfosi.js?v=26233703"></script><script src="nuee.js?v=26233703"></script><script src="prove.js?v=26233703"></script>
 </body>
 </html>

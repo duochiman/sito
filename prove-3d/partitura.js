@@ -42,6 +42,7 @@ window.partitura=function(cv,N,img){
   const vL=vao(L,[['q',new Float32Array([-1,-1,1,-1,-1,1,1,1]),2],['b',bb,4,1],['n',nn,3,1]]);
   const M=22;let se=5;const cs=()=>{se=(se*1664525+1013904223)>>>0;return se/4294967296};const B2=[],N2=[],R2=[];for(const n of nt)for(let i=0;i<M;i++){B2.push(n[2],n[3],n[4],n[5]);N2.push(n[0],n[1],n[6]);R2.push(cs(),cs(),cs(),cs())}
   const vK=vao(K,[['b',new Float32Array(B2),4],['n',new Float32Array(N2),3],['r',new Float32Array(R2),4]]),nK=B2.length/4;
+  const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(img.width>mx){const c=document.createElement('canvas');c.width=mx;c.height=Math.round(img.height*mx/img.width);c.getContext('2d').drawImage(img,0,0,c.width,c.height);img=c}
   const T=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(.0353,.0314,.0275,1);

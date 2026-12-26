@@ -31,7 +31,7 @@ scena('s3',s=>{const cv=$('c3'),m=metamorfosi(cv,{punti:piccolo?85000:150000,dpr
   z.addEventListener('pointermove',e=>{if(!giu)return;vg=(e.clientX-px)*.0065;g+=vg;gi=Math.max(-.5,Math.min(.6,gi+(e.clientY-py)*.003));px=e.clientX;py=e.clientY;tocco=performance.now()});
   return(dt,t)=>{const v=quanto(s);x+=(v-x)*(1-Math.exp(-dt*7));m.m=liscio(.14,.86,fermo?v:x);if(!giu){vg*=Math.exp(-dt*2.2);g+=vg+(fermo||performance.now()-tocco<1800?0:dt*.10*Math.cos(t*.23))}m.gira=g;m.inclina=gi;m.t=fermo?3:t;m.disegna()}});
 
-scena('s4',s=>{const cv=$('c4');let p=null,q=2.2,gx=0,gy=0,ux=0,uy=0;const im=new Image;im.onload=()=>{try{p=partitura(cv,NASTRO,im)}catch(e){console.error('s4',e)}};im.src='nastro.webp';
+scena('s4',s=>{const cv=$('c4');let p=null,q=.8,gx=0,gy=0,ux=0,uy=0;const im=new Image;im.onload=()=>{try{p=partitura(cv,NASTRO,im)}catch(e){console.error('s4',e)}};im.src='nastro.webp';
   const a=new Audio('run.mp3');a.preload='none';a.loop=true;const b=$('ascolta');b.onclick=async()=>{if(a.paused){q=0;a.currentTime=0;try{await a.play();b.textContent='Ferma l’audio'}catch(e){b.textContent='L’audio non parte: riprova'}}else{a.pause();b.textContent='Ascolta'}};
   s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();ux=(e.clientX-r.left)/r.width-.5;uy=(e.clientY-r.top)/r.height-.5});
   new IntersectionObserver(e=>{if(!e[0].isIntersecting&&!a.paused){a.pause();b.textContent='Ascolta'}}).observe(s);
