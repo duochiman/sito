@@ -36,6 +36,8 @@ void main(){
  // il telaio della cassaforte, quasi nero nella foto, si vede anche al buio
  vec2 z=abs(u-vec2(.457,.7335))-vec2(.088,.119);float tel=1.-smoothstep(-.006,.004,max(z.x,z.y));
  float punto=exp(-r*r*26.)*(.42+.58*smoothstep(.12,-.16,v.x+v.y*.5));
+ // all'inizio si vedono solo la cassaforte e il tavolo: sopra resta buio
+ float su=smoothstep(.375,.392,u.x)*smoothstep(.556,.540,u.x);punto*=mix(smoothstep(.60,.76,u.y),smoothstep(.6165,.6215,u.y),su);
  vec3 luce=mix(oro*lit,vec3(1.),calma)+vec3(1.,.90,.78)*amb*punto*(.34*(1.-m.g*.95)+tel*2.6*(1.-m.g));
  float porta=m.b*step(w.x,.7917)*(1.-pul),orlo=exp(-pow((w.y-.487)/.055,2.))*(1.-m.r);
  luce*=1.+m.g*(1.-porta)*inte*mix(2.2,1.2+9.*orlo,calma)*vec3(1.,.86,.66);
@@ -135,7 +137,7 @@ const note=()=>{const c=document.createElement('canvas');c.width=192;c.height=64
 // ---- tempi, in secondi
 const FINE=5.2,TH=1.4942,cl=v=>v<0?0:v>1?1:v,S=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},M5=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*t*(t*(t*6-15)+10)};
 let W=0,H=0,s=1,B0=[0,0,1,1],mx=0,my=0,tx=0,ty=0,vista=true,pronto=false,passo=1,t0=0,pari=0;
-const misura=()=>{const r=eroe.getBoundingClientRect();W=r.width;H=r.height;s=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2.4e6/(W*H)))*passo;c.width=W*s;c.height=H*s;g.viewport(0,0,c.width,c.height);B0=posto(W,H)};
+const misura=()=>{const r=eroe.getBoundingClientRect();W=r.width;H=r.height;s=Math.min(devicePixelRatio||1,2.2,Math.sqrt(2.6e6/(W*H)))*passo;c.width=W*s;c.height=H*s;g.viewport(0,0,c.width,c.height);B0=posto(W,H)};
 const disegna=t=>{
  const a=M5(1.45,3.25,t),th=TH*a,k=1-M5(1.5,3.75,t),fine=S(3.12,3.5,t),calma=S(3.15,4.7,t),[x0,y0,w0,h0]=B0,alto=W/H<.95;
  // si parte vicini alla cassaforte, poi si indietreggia fino alla foto intera
@@ -154,7 +156,8 @@ const disegna=t=>{
  luce(2);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_COLOR);
  if(t>1.5){const q=Q[2];usa(q);com(q);g.bindBuffer(g.ARRAY_BUFFER,bN);for(let i=1;i<3;i++)g.disableVertexAttribArray(i);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,0,0);f1(q,{T:t+40,dal:41.7,forza:S(1.7,2.6,t)*(1-.25*calma)});g.drawArrays(g.POINTS,0,NP)}
 };
-const costo=()=>{const px=new Uint8Array(4);let m=1e9;for(let i=0;i<4;i++){const a=performance.now();disegna(2);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);if(i)m=Math.min(m,performance.now()-a)}return m};
+// quanto costa un fotogramma: prima due a vuoto, perché il primo disegno prepara anche i programmi della scheda
+const costo=()=>{const px=new Uint8Array(4),fine=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);disegna(2);fine();disegna(3.3);fine();const a=performance.now();for(let i=0;i<4;i++)disegna(2+i*.4);fine();return(performance.now()-a)/4};
 const giro=n=>{if(!vista||!pronto)return;requestAnimationFrame(giro);const t=(n-t0)/1000;
  if(t>FINE+.4&&(pari^=1))return;disegna(Math.max(0,t))};
 Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addEventListener('load',()=>o(foto));foto.addEventListener('error',n)}),...['rilievo-disco','cassa','cassa-luce','porta'].map(n=>carica(`img/${n}.webp`))]).then(([a,b,d,e,f])=>{
@@ -163,7 +166,7 @@ Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addE
  [a,b,d,e,f].forEach((i,n)=>tela(n,i,n===4));tela(5,vernice(),true,g.RGBA);tela(6,note());
  usa(Q[0]);i1(Q[0],{A:0,B:1,D:2,E:3});usa(Q[1]);i1(Q[1],{F:4,G:5,E:3});usa(Q[2]);i1(Q[2],{S:6});misura();
  if(prova&&/[?&]t=/.test(location.search)){const t=+/[?&]t=([\d.]+)/.exec(location.search)[1];clearTimeout(window.scade);disegna(t);c.classList.add('viva');window.fermo3d=disegna;return}
- const ms=costo();if(!prova&&ms>70){rinuncia();return}if(ms>16){passo=Math.max(.5,Math.sqrt(14/ms));misura()}
+ const ms=costo();if(!prova&&ms>60){rinuncia();return}if(ms>13){passo=Math.max(.5,Math.sqrt(12/ms));misura()}
  // la prima volta si vede tutta l'apertura; poi, nella stessa visita, solo la luce che si alza
  let vistaPrima=false;try{vistaPrima=sessionStorage.getItem('cassaforte')==='1';sessionStorage.setItem('cassaforte','1')}catch(e){}
  pronto=true;t0=performance.now()-(vistaPrima?2550:0);c.classList.add('viva');requestAnimationFrame(giro);clearTimeout(window.scade);setTimeout(()=>{foto.style.visibility='hidden';eroe.classList.remove('attesa')},900);
