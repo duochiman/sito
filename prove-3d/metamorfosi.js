@@ -22,11 +22,13 @@ function lastra(a,b,c,m,k=1){const u=sub(b,a),v=sub(c,a),n=norm(cross(u,v)),A=hy
 function violino(){
   const mezzo=[[[0,0],[3,.22],[6,1.5],[8.6,3.9],[10.1,6.7],[10.4,8.6],[10.1,10.9],[9.4,12.9],[8.9,13.9],[9.35,14.75]],[[9.35,14.75],[8.3,15.3],[7,16.5],[5.95,18.4],[5.55,20.4],[5.75,22.2],[6.4,23.6],[7.25,24.45],[7.95,24.8]],[[7.95,24.8],[7.5,25.35],[7.8,26.4],[8.25,27.6],[8.4,29],[8.15,30.8],[7.2,32.8],[5.5,34.4],[3.2,35.2],[1.5,35.45],[0,35.5]]];
   const B=[];for(const s of mezzo)B.push(...curva(s,16));
-  const largo=y=>{let m=0;for(let i=1;i<B.length;i++){const a=B[i-1],b=B[i];if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1])m=Math.max(m,lerp(a[0],b[0],(y-a[1])/(b[1]-a[1])))}return m};
-  const dist=(x,y)=>{let d=99;x=Math.abs(x);for(let i=0;i<B.length;i+=2){const e=hyp(B[i][0]-x,B[i][1]-y);if(e<d)d=e}return d};
+  const LG=new Float32Array(720),largo=y=>LG[Math.max(0,Math.min(719,y*20|0))],largo0=y=>{let m=0;for(let i=1;i<B.length;i++){const a=B[i-1],b=B[i];if((a[1]-y)*(b[1]-y)<=0&&a[1]!==b[1])m=Math.max(m,lerp(a[0],b[0],(y-a[1])/(b[1]-a[1])))}return m};for(let i=0;i<720;i++)LG[i]=largo0(i/20+.025);
+  const griglia=(P,x1,y0,y1,q)=>{const nx=Math.ceil(x1/q)+2,ny=Math.ceil((y1-y0)/q)+2,G=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*q,y=y0+j*q;let d=1e9;for(const p of P){const a=p[0]-x,b=p[1]-y,e=a*a+b*b;if(e<d)d=e}G[j*nx+i]=Math.sqrt(d)}
+    return (x,y)=>{x=Math.min(Math.abs(x)/q,nx-1.001);y=Math.max(0,Math.min((y-y0)/q,ny-1.001));const i=x|0,j=y|0,u=x-i,v=y-j,k=j*nx+i;return (G[k]*(1-u)+G[k+1]*u)*(1-v)+(G[k+nx]*(1-u)+G[k+nx+1]*u)*v}};
+  const dist=griglia(B,10.9,-.3,35.8,.14);
   const alza=d=>1.62-.16*Math.exp(-((d-.75)**2)/.35)+1.45*(1-Math.exp(-((d/3.4)**1.7)));
   // buchi a f: due S
-  const effe=curva([[4.9,23.1],[4.35,22.55],[4.0,21.4],[4.45,19.8],[5.0,18.2],[4.75,17.1],[4.15,16.6]],10),fd=(x,y)=>{let d=9;x=Math.abs(x);for(const p of effe){const e=hyp(p[0]-x,p[1]-y);if(e<d)d=e}return d};
+  const effe=curva([[4.9,23.1],[4.35,22.55],[4.0,21.4],[4.45,19.8],[5.0,18.2],[4.75,17.1],[4.15,16.6]],10),fd=griglia(effe,6.4,14.6,24.6,.07);
   const faccia=(segno)=>({A:segno>0?860:560,m:'legno',f:()=>{for(;;){const y=caso()*35.5,x=(caso()*2-1)*10.4;if(Math.abs(x)>largo(y))continue;if(segno>0){const q=fd(x,y);if(q<.34)continue;if(q<.62&&caso()<.8)continue}
     const d=dist(x,y),e=.12,z=alza(d),gx=(alza(dist(x+e,y))-z)/e,gy=(alza(dist(x,y+e))-z)/e,p=[x,y,z*segno],n=norm([-gx,-gy,segno]);return [p,n,d<.5?'bordo':d<.95&&d>.72?'ebano':'legno']}}});
   let per=0;const LB=[0];for(let i=1;i<B.length;i++){per+=hyp(B[i][0]-B[i-1][0],B[i][1]-B[i-1][1]);LB.push(per)}
@@ -83,6 +85,10 @@ function campiona(mod,n){
   for(let i=0;i<n;i++){const q=(i+caso())/n*A;let a=0,b=T.length-1;while(a<b){const c=(a+b)>>1;T[c]<q?a=c+1:b=c}const p=mod.L[a],r=p.f(),m=r[2]||p.m;o.push({p:r[0].map((v,j)=>(v-mod.c[j])*mod.k),n:r[1],m})}
   // ordine per altezza, con un po' di disordine: chi parte in basso arriva in basso
   for(const e of o)e.o=e.p[1]+(caso()-.5)*.16;o.sort((a,b)=>a.o-b.o);return o}
+const W=22;
+function dati(n){const a=campiona(violino(),n),b=campiona(sax(),n),B=new Float32Array(n*W);for(let i=0;i<n;i++){const x=a[i],y=b[i];B.set([...x.p,...x.n,...M[x.m],...y.p,...y.n,...M[y.m],caso(),caso(),caso(),caso()],i*W)}return B}
+if(typeof document==='undefined'){onmessage=e=>{const B=dati(e.data);postMessage(B,[B.buffer])};return}
+const DOVE=document.currentScript&&document.currentScript.src;
 const VS=`#version 300 es
 precision highp float;
 in vec3 pa,na,ca,pb,nb,cb; in vec4 r; uniform mat4 V,P; uniform vec3 L,L2; uniform float m,t,dpr,H,fuoco,polvere; out vec4 col;
@@ -109,9 +115,10 @@ window.metamorfosi=function(cv,op={}){
   const gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}); if(!gl)return null;
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x},p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);gl.useProgram(p);
-  const n=op.punti||120000,a=campiona(violino(),n),b=campiona(sax(),n),W=22,B=new Float32Array(n*W);
-  for(let i=0;i<n;i++){const x=a[i],y=b[i];B.set([...x.p,...x.n,...M[x.m],...y.p,...y.n,...M[y.m],caso(),caso(),caso(),caso()],i*W)}
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);
+  const n=op.punti||120000;let pronti=0;
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n*W*4,gl.STATIC_DRAW);
+  const metti=B=>{gl.bufferSubData(gl.ARRAY_BUFFER,0,B);pronti=n;st.nasce=0};
+  try{const w=new Worker(DOVE);w.onmessage=e=>{metti(e.data);w.terminate()};w.onerror=()=>{w.terminate();metti(dati(n))};w.postMessage(n)}catch(e){setTimeout(()=>metti(dati(n)))}
   [['pa',3,0],['na',3,3],['ca',3,6],['pb',3,9],['nb',3,12],['cb',3,15],['r',4,18]].forEach(([k,s,o])=>{const l=gl.getAttribLocation(p,k);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,W*4,o*4)}});
   const U={};['V','P','L','L2','m','t','dpr','H','fuoco','polvere'].forEach(k=>U[k]=gl.getUniformLocation(p,k));
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(.0353,.0314,.0275,1);
@@ -121,6 +128,7 @@ window.metamorfosi=function(cv,op={}){
     gl.uniformMatrix4fv(U.P,false,[f/asp,0,0,0,0,f,0,0,0,0,(F+N)/(N-F),-1,0,0,2*F*N/(N-F),0]);
     const A=st.gira,E=st.inclina,ca=C(A),sa=S(A),ce=C(E),se=S(E);gl.uniformMatrix4fv(U.V,false,[ca,se*sa,-ce*sa,0,0,ce,se,0,sa,-se*ca,ce*ca,0,0,su,-D,1]);
     const la=st.luce===undefined?-.55+.5*S(st.t*.33):st.luce,L=norm([S(la)*1.1,.55,.85]),L2=norm([-S(la)*.9-.35,-.25,.7]);
-    gl.uniform3fv(U.L,L);gl.uniform3fv(U.L2,L2);gl.uniform1f(U.m,st.m);gl.uniform1f(U.t,st.t);gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.H,cv.clientHeight);gl.uniform1f(U.fuoco,D-.12);gl.uniform1f(U.polvere,1);gl.drawArrays(gl.POINTS,0,n)};
+    gl.uniform3fv(U.L,L);gl.uniform3fv(U.L2,L2);gl.uniform1f(U.m,st.m);gl.uniform1f(U.t,st.t);gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.H,cv.clientHeight);gl.uniform1f(U.fuoco,D-.12);gl.uniform1f(U.polvere,1);if(pronti)gl.drawArrays(gl.POINTS,0,pronti)};
+  st.pronto=()=>pronti>0;
   return st};
 })();

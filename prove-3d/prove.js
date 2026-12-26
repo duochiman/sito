@@ -37,7 +37,7 @@ scena('s4',s=>{const cv=$('c4');let p=null,q=2.2,gx=0,gy=0,ux=0,uy=0;const im=ne
   new IntersectionObserver(e=>{if(!e[0].isIntersecting&&!a.paused){a.pause();b.textContent='Ascolta'}}).observe(s);
   return(dt,t)=>{if(!p)return;if(!fermo||!a.paused)q+=dt;if(!a.paused){const d=a.currentTime-q;if(Math.abs(d)>.25)q=a.currentTime;else q+=d*.12}if(q>=NASTRO.dur)q-=NASTRO.dur;gx+=(ux-gx)*(1-Math.exp(-dt*4));gy+=(uy-gy)*(1-Math.exp(-dt*4));p.gx=gx;p.gy=gy;p.t=t;p.disegna(q)}});
 
-scena('s5',s=>{const n=nuee($('c5'),{scala:piccolo?.8:.55,passi:piccolo?36:48});if(!n)return;let x=0,lento=0,misure=0;const inizio=performance.now();
+scena('s5',s=>{const n=nuee($('c5'),{scala:piccolo?.8:.6,passi:piccolo?44:72});if(!n)return;let x=0,lento=0,misure=0;const inizio=performance.now();
   return(dt,t)=>{const v=quanto(s);x+=(v-x)*(1-Math.exp(-dt*6));const a=fermo?v:x;n.apre=liscio(.10,.80,a);s.style.setProperty('--a',liscio(.12,.82,a).toFixed(3));n.t=40+(fermo?3:t)*1.6;n.scossa=Math.max(0,Math.sin(t*2.1)*Math.sin(t*3.7)*Math.sin(t*.9));
-    if(performance.now()-inizio>1500&&misure<90){misure++;lento+=dt;if(misure===90){const m=lento/90;if(m>.030)n.scala*=.62;else if(m>.021)n.scala*=.8}}n.disegna()}});
+    if(n.pronta()&&performance.now()-inizio>2500&&misure<90){misure++;lento+=dt;if(misure===90){const m=lento/90;if(m>.030)n.scala*=.62;else if(m>.021)n.scala*=.8}}n.disegna()}});
 }
