@@ -20,7 +20,8 @@ P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINIT
 ('fogli','B_A_0855_Migliorata',(0,0,1,1),1900),('fogli-q','B_A_0855_Migliorata',(.17,.02,.85,1),1000),
 ('sopra','L_09352',(0,0,1,1),1900),('sopra-v','L_09346',(0,.03,1,.863),900),
 ('sorrisi','L_09526',(.185,0,.79,1),1000),
-('polittico','L_09175',(0,.06,1,.893),900),
+('applausi','L_09487',(.265,.12,.734,1),938),
+('video-fuzzy','N_189',(.035,.055,.805,.7),1540),('nube','N_183',(0,.03,1,.873),1900),('nube-tel','N_183',(.02,.03,.775,1),1200),
 ('studio','N_111',(0,0,1,1),1900),('studio-v','N_171',(0,.12,1,.953),900),
 ('marco','N_96',(.03,.025,.97,.808),900),('camilla','N_138',(0,.15,1,.983),900)]
 # --- galleria: per ogni fila (computer) nome, foto, descrizione. Sul telefono le verticali vanno a due a due: in ogni gruppo sono in numero pari
@@ -28,9 +29,9 @@ S=pathlib.Path('/home/claude/sito/foto_sito')
 GALLERIA=[('Ritratti',[[('g-cassaforte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano'),('g-blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto'),('g-sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei')],
  [('g-nero','D_INTERNO_NERO_2','Camilla e Marco schiena contro schiena, il sax contralto in primo piano'),('g-due-sax','D_INTERNO_SINGOLO_2','Marco fra il sax soprano e il contralto')],
  [('g-campana','B_Profilo_Facebook','Camilla tende la campana del sax verso chi guarda, accanto a Marco'),('g-fogli','B_A_0855_Migliorata','Camilla e Marco lanciano i fogli di una partitura')]]),
-('Dal vivo',[[('g-lecce-1','L_09179','Il duo suona davanti ai polittici del Museo Castromediano di Lecce'),('g-lecce-2','L_09175','Marco al sax soprano davanti a un polittico dorato'),('g-lecce-3','L_09355','Camilla al pianoforte, vista dall’alto')],
+('Dal vivo',[[('g-lecce-1','L_09179','Il duo suona davanti ai polittici del Museo Castromediano di Lecce'),('g-lecce-2','L_09403','Camilla al pianoforte e Marco al sax contralto, davanti a un polittico dorato')],
  [('g-lecce-4','L_09346','Il duo e il pubblico a semicerchio, visti dall’alto'),('g-lecce-5','L_09362','Il duo in concerto visto dalla balconata del museo'),('g-lecce-6','L_09212','Camilla al pianoforte davanti a un polittico')],
- [('g-lecce-7','L_09487','Camilla e Marco ridono fra gli applausi, in bianco e nero'),('g-lecce-8','L_09552','Camilla e Marco sorridono al pubblico')],
+ [('g-lecce-3','L_09355','Camilla al pianoforte, vista dall’alto'),('g-lecce-7','L_09487','Camilla e Marco ridono fra gli applausi, in bianco e nero'),('g-lecce-8','L_09552','Camilla e Marco sorridono al pubblico')],
  [('g-manfredonia','=manfredonia','Camilla e Marco dopo il concerto di Manfredonia'),('g-palco','=palco','Il duo a Il Palco in una Stanza, a Manfredonia'),('g-foggia','=foggia','Il duo sul palco dell’Auditorium Santa Chiara di Foggia, visto dalla galleria')]]),
 ('In studio',[[('g-studio-1','N_126','Marco con il contralto e Camilla che ride al pianoforte, in una pausa della registrazione'),('g-studio-2','N_165','Marco suona davanti ai microfoni')],
  [('g-studio-3','N_195','Marco al sax contralto'),('g-studio-4','N_54','Camilla al pianoforte di spalle, Marco sullo sfondo'),('g-studio-5','N_204','Le mani di Camilla sulla tastiera')],

@@ -9,6 +9,13 @@ tutti('nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('
 const vede=new IntersectionObserver(v=>v.forEach(e=>{if(e.isIntersecting){e.target.classList.add('su');vede.unobserve(e.target)}}),{rootMargin:'0px 0px 10% 0px'});
 tutti('.sale').forEach(e=>vede.observe(e));
 if(!fermo)tutti('.tre').forEach(e=>{e.addEventListener('pointermove',v=>{const r=e.getBoundingClientRect();e.style.setProperty('--rx',((v.clientX-r.left)/r.width*2-1).toFixed(3));e.style.setProperty('--ry',((v.clientY-r.top)/r.height*2-1).toFixed(3))});e.addEventListener('pointerleave',()=>{e.style.setProperty('--rx',0);e.style.setProperty('--ry',0)})});
+// una data passata sotto il dito o sotto il puntatore accende la sua nota sul pentagramma, e viceversa
+tutti('.lista li[data-d],.nt').forEach(e=>{const d=e.dataset.d;for(const [v,s] of [['pointerenter',1],['pointerleave',0]])e.addEventListener(v,()=>tutti(`.lista li[data-d="${d}"],.nt[data-d="${d}"]`).forEach(x=>x.classList.toggle('accesa',!!s)))});
+// il prossimo concerto si aggiorna da solo: passata una data, compare la successiva
+$('anno').textContent=Math.max(2026,new Date().getFullYear());
+const pr=$('prossimi');if(pr){const o=new Date(),oggi=new Date(o-o.getTimezoneOffset()*6e4).toISOString().slice(0,10),v=JSON.parse(pr.textContent),c=v.find(x=>x.d>=oggi);
+ tutti('.nt').forEach(n=>n.classList.toggle('fatta',!n.closest('.finito')&&n.dataset.d<oggi));
+ if(c!==v[0]){tutti('[data-p]').forEach(e=>{e.hidden=!c;if(c)e.querySelectorAll('[data-v]').forEach(q=>q.textContent=c[q.dataset.v])});tutti('[data-futuri] li').forEach(l=>{if(!c||l.dataset.d<=c.d)l.remove()})}}
 // il Reel parte quando si vede e si ferma quando esce
 const reel=$('reel');if(reel)new IntersectionObserver(v=>v.forEach(e=>{if(e.isIntersecting&&!fermo)reel.play().catch(()=>{});else reel.pause()})).observe(reel);
 // la schermata dell'app si alza scorrendo
