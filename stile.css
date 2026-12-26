@@ -59,9 +59,9 @@ nav div div{position:fixed;inset:64px 0 auto;flex-direction:column;background:rg
 .carta p{margin-top:16px;font-size:16px;color:#ddd2c2;line-height:1.5}
 @media(max-width:760px){.carte{grid-template-columns:minmax(0,1fr)}.carta h3{min-height:0}}
 .concerti{padding-block:clamp(80px,11vw,150px)}
-.concerti .largo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,6vw,96px)}
+.concerti .largo{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
 .concerti figure{margin:0;position:sticky;top:104px;align-self:start}
-.concerti figure img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:4px;display:block}
+.concerti figure img{width:100%;height:auto;border-radius:4px;display:block}.concerti .grande b{font-size:clamp(40px,4.5vw,64px)}
 .grande{margin-top:34px;padding:clamp(22px,3vw,36px);background:var(--oro);color:#1b1408;border-radius:6px}
 .grande b{display:block;font:400 clamp(40px,5.6vw,76px)/.95 Fraunces,Georgia,serif;letter-spacing:-.02em}
 .grande p{margin-top:16px;font-weight:500}
@@ -112,11 +112,14 @@ footer .largo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 24px;alig
 .testata p{margin-top:24px;font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:#dbd0bf;max-width:34em;text-wrap:pretty}
 .testata[style*="100%"] img{-webkit-mask:linear-gradient(#000 40%,transparent 98%);mask:linear-gradient(#000 40%,transparent 98%)}
 .testata.programma-foto{min-height:min(92svh,860px);align-items:center}.testata.programma-foto h1{font-size:clamp(22px,2vw,28px);letter-spacing:0;color:var(--oro)}
-.programma-foto .met{width:min(100%,clamp(370px,37vw,520px));margin-top:22px}.programma-foto p{max-width:19em;margin-top:34px}
+.programma-foto .met{width:min(100%,clamp(340px,33vw,480px));margin-top:22px}.programma-foto p{max-width:19em;margin-top:34px}
 .programma-foto img{-webkit-mask:linear-gradient(90deg,transparent,#000 30%),linear-gradient(#000 74%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 30%),linear-gradient(#000 74%,transparent);mask-composite:intersect}
-@media(max-width:860px){.testata,.testata.programma-foto{display:block;min-height:0;padding-top:58px}.testata::before{height:58px}.testata img,.testata[style*="100%"] img,.programma-foto img{position:static;width:100%;height:auto;max-height:76svh;object-position:var(--m,50% 30%);-webkit-mask:linear-gradient(transparent,#000 9%,#000 70%,transparent);mask:linear-gradient(transparent,#000 9%,#000 70%,transparent)}
+/* telefono e tavoletta in verticale: la foto sopra, il testo sotto */
+@media(max-width:860px),(max-width:1100px) and (orientation:portrait){.testata,.testata.programma-foto{display:block;min-height:0;padding-top:58px}.testata::before{height:58px}.testata img,.testata[style*="100%"] img,.programma-foto img{position:static;width:100%;height:auto;max-height:76svh;object-position:var(--m,50% 30%);-webkit-mask:linear-gradient(transparent,#000 9%,#000 70%,transparent);mask:linear-gradient(transparent,#000 9%,#000 70%,transparent)}
 .testata .largo{padding-top:0;margin-top:-13vw;padding-bottom:12px}.testata h1{font-size:clamp(50px,15vw,84px)}.testata p{margin-top:16px}.programma-foto .largo{margin-top:-4vw}.programma-foto .met{width:min(100%,460px);margin-top:14px}.programma-foto p{max-width:none;margin-top:22px}}
-@media(max-width:860px) and (max-height:520px){.testata,.testata.programma-foto{display:flex;align-items:flex-end;min-height:100svh;padding-top:0}.testata img,.testata[style*="100%"] img,.programma-foto img{position:absolute;inset:0 0 0 auto;width:auto;height:100%;max-height:none;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}.testata .largo,.programma-foto .largo{margin-top:0;padding-bottom:28px}.programma-foto .met{width:min(44vw,360px)}.testata p{max-width:44vw;font-size:16px}}
+@media(min-width:901px) and (max-width:1100px) and (orientation:portrait){.testata,.testata.programma-foto{padding-top:76px}.testata::before{height:76px}}
+/* telefono in orizzontale: testo a sinistra e foto a destra, su due colonne che non si possono toccare */
+@media(max-height:520px) and (max-width:960px) and (orientation:landscape){.testata,.testata.programma-foto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;min-height:max(100svh,300px);padding-top:0}.testata img,.testata[style*="100%"] img,.programma-foto img{position:static;grid-area:1/2;align-self:start;width:auto;height:max(100svh,300px);max-width:55vw;max-height:none;object-position:var(--m,50% 30%);-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}.testata .largo,.programma-foto .largo{grid-area:1/1;margin:0;padding:74px 14px 26px clamp(18px,4vw,48px)}.testata h1{font-size:clamp(44px,8vw,64px)}.programma-foto .met{width:min(100%,360px)}.testata p,.programma-foto p{max-width:none;margin-top:18px;font-size:16px}}
 @media(min-width:861px) and (max-width:1180px){.programma-foto img{object-position:20% 40%}}
 .fascia{padding-block:clamp(64px,9vw,130px)}.fascia.vino{background:var(--velluto)}.fascia.carbone{background:var(--carbone)}
 .due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,6vw,96px);align-items:start}
@@ -168,7 +171,7 @@ dialog button{position:fixed;right:18px;top:16px;width:50px;height:50px;border-r
 dialog .prec,dialog .succ{top:50%;margin-top:-25px}dialog .prec{left:18px;right:auto}dialog[data-solo] .prec,dialog[data-solo] .succ{display:none}
 @media(max-width:760px){dialog .prec,dialog .succ{top:auto;bottom:18px;margin:0}dialog .prec{left:calc(50% - 62px)}dialog .succ{right:calc(50% - 62px)}}
 .lista b{font-weight:500;font-size:19px}
-.indirizzo{display:inline-block;margin-top:26px;font:400 clamp(28px,4.6vw,68px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--oro);text-decoration-thickness:1px;text-underline-offset:.16em;overflow-wrap:anywhere}
+.indirizzo{display:inline-block;margin-top:26px;font:400 min(8vw,clamp(28px,4.6vw,68px))/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--oro);text-decoration-thickness:1px;text-underline-offset:.16em;overflow-wrap:anywhere}
 .reti{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
 .legale h2{font-size:clamp(24px,2.4vw,32px);margin-top:44px}.legale p{margin-top:12px;color:#d3c8b7}
 .invito{text-align:center;padding-block:clamp(70px,10vw,140px);border-top:1px solid var(--filo)}.invito h2{margin:0 auto 28px;max-width:14em}

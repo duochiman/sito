@@ -73,7 +73,7 @@ CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monte
 ('2026-08-01','1 agosto','Festival del Capo di Leuca','Rassegna cameristica internazionale, organizzata dall’associazione Eleusi APS.'),
 ('2026-05-17','17 maggio','Palazzo Baronale, Torchiara (SA)','Festival «Primavera Musicale a Palazzo Baronale», organizzato dalla Società Italiana della Musica da Camera di Casal Velino (SA).')]),
 (2025,[('2025-12-09','9 dicembre','Auditorium Nino Rota, Bari','Conservatorio «Niccolò Piccinni» di Bari.'),
-('2025-12-03','3 dicembre','Auditorium Santa Chiara, Foggia','Rassegna «Musica Civica Young», organizzata dall’associazione Musica Civica.'),
+('2025-12-03','3 dicembre','Auditorium Santa Chiara, Foggia','Rassegna «Musica Civica Young», organizzata dall’associazione Musica Civica con la Camerata Musicale Barese.'),
 ('2025-11-23','23 novembre','Palazzo Vives-Frisari, Bisceglie','Organizzato dall’Associazione Artevives.'),
 ('2025-11-09','9 novembre','Il Palco in una Stanza, Manfredonia','Rassegna «Concerti d’autunno».'),
 ('2025-11-08','8 novembre','Museo Castromediano, Lecce','Stagione concertistica «Musica al Museo», organizzata dall’Associazione Mozart Italia di Lecce.'),
@@ -167,7 +167,7 @@ corpo=f'''
   </div>
 </div></section>
 <section class="concerti" id="concerti"><div class="largo">
-  <figure class="sale"><img src="img/sorrisi.webp" alt="Camilla e Marco sorridono al pubblico, davanti ai polittici del Museo Castromediano di Lecce" {mis('sorrisi')} loading="lazy"></figure>
+  <figure class="sale"><img src="img/alto.webp" alt="Il duo in concerto al Museo Castromediano di Lecce, visto dall’alto: Camilla al pianoforte, la cordiera dorata, Marco al sax soprano" {mis('alto')} loading="lazy"></figure>
   <div>
     <h2 class="sale">Concerti</h2>
     {PROSSIMO}
@@ -175,13 +175,13 @@ corpo=f'''
     <a class="tasto altro" href="concerti">Tutti i concerti</a>
   </div>
 </div></section>
-<section class="ascolta" id="ascolta"><div class="largo">
-  <div class="sale"><h2>La partitura si accende mentre suonano</h2>
-  <p>«Run, bird» dalla Fuzzy Bird Sonata di Takashi Yoshimatsu. L’azzurro è il saxofono, l’oro è il pianoforte: chi non legge la musica la può seguire lo stesso.</p>
+<section class="ascolta" id="app"><div class="largo">
+  <div class="sale"><h2>La partitura prende vita mentre si suona</h2>
+  <p>«Run, bird» dalla Fuzzy Bird Sonata di Takashi Yoshimatsu, fatto con la nostra app. L’azzurro è il saxofono, l’oro è il pianoforte: chi non legge la musica la può seguire lo stesso.</p>
   <div class="reti"><a class="tasto pieno" href="https://www.instagram.com/reel/DhTD3UbIlE-/">Guardalo con l’audio</a><a class="tasto" href="media">Tutti i video</a></div></div>
   <div class="telefono tre sale"><video id="reel" src="video/run-bird.mp4" poster="img/run-bird.webp" muted loop playsinline preload="metadata" aria-label="Il duo suona Run, bird con la partitura illuminata"></video></div>
 </div></section>
-<section class="app" id="app"><div class="largo">
+<section class="app" id="come-funziona"><div class="largo">
   <div class="testa sale"><h2>Video professionali, con estrema facilità</h2><p>Un’app per creare contenuti social eleganti: carichi una ripresa e la partitura, l’app le mette insieme, accende le note e prepara il video da pubblicare.</p></div>
   <div class="schermo sale" id="schermo">{quadro('app','app-tel','La schermata Pubblica dell’app, con l’anteprima del video e le scelte della regia','loading="lazy"')}</div>
   <div class="tappe">
@@ -257,7 +257,7 @@ def muro(file):
     for f in file: fuori+='<div class="fila">'+''.join(f'<a href="img/{n}-g.webp" class="{"v" if MISG(n)[0]<MISG(n)[1] else "o"}{" sola" if n in SOLE else ""}" style="--r:{MISG(n)[0]/MISG(n)[1]:.4f}"><img src="img/{n}.webp" alt="{html.escape(a)}" {mis(n)} loading="lazy"></a>' for n,_,a in f)+'</div>'
     return fuori
 def MISG(n): mis(n); return MIS[n]
-corpo=testata('Media','','studio','studio-v','Marco al sax contralto e Camilla al pianoforte durante una registrazione, quasi al buio','50% 30%','50% 20%','100%')+f'''
+corpo=testata('Media','','sguardo','sguardo-v','Camilla e Marco guardano verso chi guarda, il sax soprano puntato in avanti','50% 0','50% 0','min(88%,1500px);--s:26%')+f'''
 <section class="fascia"><div class="largo"><h2 class="sale">Video</h2>
   <div class="video">
     <div class="sale intera"><button class="lettore disteso" data-yt="ef6lK4NBQ4M" aria-label="Guarda il video: Takashi Yoshimatsu, Fuzzy Bird Sonata"><i><img src="img/video-fuzzy.webp" alt="" {mis('video-fuzzy')} loading="lazy"></i></button><h3>Fuzzy Bird Sonata</h3><p>Takashi Yoshimatsu, per sax contralto e pianoforte. La sonata intera, quattordici minuti.</p></div>
@@ -271,7 +271,7 @@ corpo=testata('Media','','studio','studio-v','Marco al sax contralto e Camilla a
 </div></section>
 {INVITO}{LUCE}
 '''
-pagina('media','Video e foto | Duo Chiman, saxofono e pianoforte','Video e foto del Duo Chiman: la Fuzzy Bird Sonata di Takashi Yoshimatsu, le sonate di Franck e Prokofiev per sax e pianoforte, le immagini dai concerti.',corpo,[],foto=('studio','studio-v'))
+pagina('media','Video e foto | Duo Chiman, saxofono e pianoforte','Video e foto del Duo Chiman: la Fuzzy Bird Sonata di Takashi Yoshimatsu, le sonate di Franck e Prokofiev per sax e pianoforte, le immagini dai concerti.',corpo,[],foto=('sguardo','sguardo-v'))
 
 # ---------------------------------------------------------------- concerti
 corpo=testata('Concerti','','sopra','sopra-v','Il duo suona al Museo Castromediano di Lecce, visto dall’alto, con il pubblico intorno','50% 8%','50% 30%','100%')+f'''
@@ -318,7 +318,7 @@ rimanda('home','./'); rimanda('cookie-policy','privacy-policy')
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:start;gap:26px;padding:8vw;background:#090807;color:#f5efe4;font:18px/1.6 system-ui,sans-serif}h1{font:400 clamp(40px,7vw,96px)/1 Georgia,serif;margin:0}a{color:#dcb871}</style></head>
 <body><h1>Questa pagina non c’è</h1><p>Forse ha cambiato indirizzo. <a href="https://duochiman.com/">Vai al sito del Duo Chiman</a></p></body></html>
 ''',encoding='utf-8')
-(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-25</lastmod></url>\n' for p in ('','chi-siamo','progetti','concerti','media','contacts'))+'</urlset>\n',encoding='utf-8')
+(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-26</lastmod></url>\n' for p in ('','chi-siamo','progetti','concerti','media','contacts'))+'</urlset>\n',encoding='utf-8')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
 for f in ('stile.css','sito.js','apertura.js'): shutil.copy(Q/f,D/f)
 print('pagine:',sorted(p.name for p in D.glob('*.html')))
