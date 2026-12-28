@@ -56,11 +56,11 @@ def inglese(t,nome):
     t=t.replace('<html lang="it">','<html lang="en" data-radice="../">').replace('content="it_IT"','content="en_GB"')
     t=su(t)
     via='' if nome=='index' else nome; t=t.replace(f'<link rel="canonical" href="{SITO}/{via}">',f'<link rel="canonical" href="{SITO}/en/{v}">').replace(f'<meta property="og:url" content="{SITO}/{via}">',f'<meta property="og:url" content="{SITO}/en/{v}">')
-    t=re.sub(r'<a class="lingua"[^>]*>EN</a>',f'<a class="lingua" href="../{via}" lang="it" hreflang="it" aria-label="Versione italiana">IT</a>',t)
+    t=re.sub(r'<a class="lingua"[^>]*>EN</a>',f'<a class="lingua" href="../{via}" lang="it" hreflang="it" aria-label="IT, versione italiana">IT</a>',t)
     return re.sub(r'href="('+'|'.join(k for k in SLUG if k!='index')+r')(#[\w-]+)?"',lambda m:f'href="{SLUG[m[1]]}{m[2] or ""}"',t)
 def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None,og='anteprima'):   # og: l'immagine che si vede quando il collegamento viene condiviso
     via='' if nome=='index' else nome
-    nav=''.join(f'<a href="{h}"'+(' aria-current="page"' if h==nome else '')+f'>{t}</a>' for h,t in VOCI)+f'<a class="lingua" href="en/{SLUG[nome]}" lang="en" hreflang="en" aria-label="English version">EN</a>'
+    nav=''.join(f'<a href="{h}"'+(' aria-current="page"' if h==nome else '')+f'>{t}</a>' for h,t in VOCI)+f'<a class="lingua" href="en/{SLUG[nome]}" lang="en" hreflang="en" aria-label="EN, English version">EN</a>'
     ld=''.join(f'<script type="application/ld+json">{json.dumps(d,ensure_ascii=False)}</script>\n' for d in (dati or []))
     pre=''.join(f'<link rel="preload" as="image" href="img/{f}.webp" media="{m}" fetchpriority="high">\n' for f,m in (zip(foto,('(min-width:861px)','(max-width:860px)')) if foto else []))
     e=html.escape
