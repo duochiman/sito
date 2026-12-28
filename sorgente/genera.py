@@ -58,7 +58,7 @@ def inglese(t,nome):
     via='' if nome=='index' else nome; t=t.replace(f'<link rel="canonical" href="{SITO}/{via}">',f'<link rel="canonical" href="{SITO}/en/{v}">').replace(f'<meta property="og:url" content="{SITO}/{via}">',f'<meta property="og:url" content="{SITO}/en/{v}">')
     t=re.sub(r'<a class="lingua"[^>]*>EN</a>',f'<a class="lingua" href="../{via}" lang="it" hreflang="it" aria-label="Versione italiana">IT</a>',t)
     return re.sub(r'href="('+'|'.join(k for k in SLUG if k!='index')+r')(#[\w-]+)?"',lambda m:f'href="{SLUG[m[1]]}{m[2] or ""}"',t)
-def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None):
+def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None,og='anteprima'):   # og: l'immagine che si vede quando il collegamento viene condiviso
     via='' if nome=='index' else nome
     nav=''.join(f'<a href="{h}"'+(' aria-current="page"' if h==nome else '')+f'>{t}</a>' for h,t in VOCI)+f'<a class="lingua" href="en/{SLUG[nome]}" lang="en" hreflang="en" aria-label="English version">EN</a>'
     ld=''.join(f'<script type="application/ld+json">{json.dumps(d,ensure_ascii=False)}</script>\n' for d in (dati or []))
@@ -75,7 +75,7 @@ def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None):
 <link rel="alternate" hreflang="it" href="{SITO}/{via}"><link rel="alternate" hreflang="en" href="{SITO}/en/{SLUG[nome]}"><link rel="alternate" hreflang="x-default" href="{SITO}/{via}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Duo Chiman"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="{e(titolo)}"><meta property="og:description" content="{e(descr)}">
-<meta property="og:url" content="{SITO}/{via}"><meta property="og:image" content="{SITO}/img/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{SITO}/{via}"><meta property="og:image" content="{SITO}/img/{og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#090807">
 <link rel="icon" href="img/icona-48.png" type="image/png"><link rel="apple-touch-icon" href="img/icona-180.png">
 <script>document.documentElement.classList.add('js')</script>
@@ -115,7 +115,7 @@ def testata(titolo,testo,img,tel,alt,f='50% 40%',m='50% 30%',larga='74%',classe=
 # scene calcolate prima: una cartella di fotogrammi numerati; finché una scena è in prova i suoi fotogrammi stanno in prove-3d
 def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,salto=1):   # salto=2: i dispari sono ricavati dai vicini, da fermi si mostrano solo i pari
     from PIL import Image
-    c=f'film/{n}' if (Q/'film'/n).is_dir() else f'prove-3d/{n}'; b=(Q if c[0]=='f' else D)/c; N=len(list(b.glob('[0-9]*.webp'))); posa=posa if posa>=0 else N-1; w,h=Image.open(b/f'{posa:03d}.webp').size; v=b.parent/(b.name+'-v'); tel=f' data-tel="{c}-v" data-ntel="{len(list(v.glob("[0-9]*.webp")))}"' if v.is_dir() and not mano else ''
+    ok=[q for q in (Q,D) if (q/'film'/n).is_dir()]; c=f'film/{n}' if ok else f'prove-3d/{n}'; b=(ok or [D])[0]/c; N=len(list(b.glob('[0-9]*.webp'))); posa=posa if posa>=0 else N-1; w,h=Image.open(b/f'{posa:03d}.webp').size; v=b.parent/(b.name+'-v'); tel=f' data-tel="{c}-v" data-ntel="{len(list(v.glob("[0-9]*.webp")))}"' if v.is_dir() and not mano else ''
     return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{f' data-salto="{salto}"' if salto>1 else ""} aria-hidden="true"></canvas></div></section>\n'
 
 # ---------------------------------------------------------------- concerti
@@ -340,7 +340,7 @@ corpo=(film('disco','Il disco «Stolen Voices» in piedi su un tavolo di lacca n
 </div></section>
 {INVITO}
 '''
-pagina('disco','Stolen Voices, il disco | Duo Chiman','Stolen Voices: le sonate di Franck e Prokofiev nella versione del Duo Chiman per saxofono e pianoforte. Da gennaio 2027 per Da Vinci Classics.',corpo,[ALBUM],foto=None if 'disco' in SCENE else ('stolen-voices','stolen-voices-v'))
+pagina('disco','Stolen Voices, il disco | Duo Chiman','Stolen Voices: le sonate di Franck e Prokofiev nella versione del Duo Chiman per saxofono e pianoforte. Da gennaio 2027 per Da Vinci Classics.',corpo,[ALBUM],foto=None if 'disco' in SCENE else ('stolen-voices','stolen-voices-v'),og='anteprima-disco')
 
 # ---------------------------------------------------------------- per chi organizza
 STAMPA=[('fronte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte, Camilla lo guarda con il sax soprano in mano','Vincenzo Tasco'),('nero','D_INTERNO_NERO_2','Camilla e Marco schiena contro schiena, il sax contralto in primo piano','Vincenzo Tasco'),('blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto','Vincenzo Tasco'),('sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei','Vincenzo Tasco'),('studio','N_189','Il duo in studio, pianoforte a coda e sax','Nico Pappalettera'),('contralto','N_195','Marco al sax contralto','Nico Pappalettera')]
@@ -434,7 +434,7 @@ rimanda('home','./'); rimanda('cookie-policy','privacy-policy')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-28</lastmod></url>\n' for p in ('','chi-siamo','progetti','disco','concerti','media','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
 for f in ('stile.css','sito.js','apertura.js','nuvola.js'): shutil.copy(Q/f,D/f)
-shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')
+if (Q/'film').is_dir(): shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')   # nell'archivio i fotogrammi stanno già in film/
 (D/'nastro').mkdir(exist_ok=True)
 for f in (Q/'nastro').iterdir(): shutil.copy(f,D/'nastro'/f.name)
 if MANCA: print('DA TRADURRE:',*[f'{d}: {k}' for k,d in MANCA.items()],sep='\n  ')
