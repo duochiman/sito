@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#090807">
+<link rel="icon" href="../img/icona-48.png" type="image/png">
 <style>
 @font-face{font-family:Fraunces;src:url(../font/fraunces.woff2) format("woff2");font-weight:340 560;font-display:swap}
 @font-face{font-family:Fraunces;src:url(../font/fraunces-italic.woff2) format("woff2");font-weight:340 560;font-style:italic;font-display:swap}
@@ -29,7 +30,7 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 .scena[data-attesa] .dice>div::before{content:attr(data-attesa);grid-column:1/-1;justify-self:start;font-size:14px;color:#1b1408;background:var(--oro);border-radius:99px;padding:5px 14px;margin-bottom:6px}
 .quadro{position:absolute;z-index:2;left:50%;top:44%;width:min(62vw,980px);aspect-ratio:16/9;transform:translate(-50%,-50%) scale(calc(.94 + .06*var(--a,0)));border-radius:6px;overflow:hidden;visibility:hidden}.senza .quadro,.quadro.su{visibility:visible}#c5{z-index:1;pointer-events:none}.quadro{z-index:0!important}
 .quadro img{width:100%;height:100%;object-fit:cover}.quadro span{position:absolute;inset:0;display:grid;place-items:center}.quadro i{width:76px;height:76px;border-radius:50%;background:var(--oro);display:grid;place-items:center}.quadro i::after{content:"";border-left:20px solid #1b1408;border-block:12px solid transparent;margin-left:6px}
-.coda{padding:clamp(60px,12vh,120px) var(--lato);max-width:1280px;margin:auto}.coda h2{font-size:clamp(30px,4vw,54px)}.coda p{margin-top:16px;color:#dbd0bf}
+.coda{padding:clamp(60px,12vh,120px) var(--lato);max-width:1280px;margin:auto}.coda h2{font-size:clamp(30px,4vw,54px)}.coda p{margin-top:16px;color:#dbd0bf}.coda a{color:var(--oro);text-underline-offset:4px}
 @media(min-width:761px){.tel{display:none}}
 @media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1,#c6{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.dice{padding-top:90px}canvas.pieno{height:100%!important;top:0!important;aspect-ratio:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -58,10 +59,10 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 <div class="dice"><div><b>5</b><h2>Nuée ardente</h2><p>Una nube nuova, da una simulazione vera di fumo e fuoco. Continua a scorrere: si squarcia e scopre il video.<small>Progetti. La foto è provvisoria: qui andrà il tuo video.</small></p></div></div></div></section>
 
 <div class="aria"></div>
-<section class="scena" id="s6" data-attesa="Anteprima: un fotogramma, il film completo è in calcolo" style="height:320vh"><div class="fermo"><canvas id="c6" data-n="1" data-nv="0" aria-label="Il CD Stolen Voices con i riflessi d’arcobaleno, poi la copertina in piedi su un tavolo di lacca nera"></canvas>
-<div class="dice"><div><b>6</b><h2>Stolen Voices</h2><p>La vostra copertina vera e un CD con i riflessi calcolati sui solchi. Scorri: dalla luce sul disco si arriva alla copertina.<small>In testa alla pagina del disco.</small></p></div></div></div></section>
+<section class="scena" id="s6" style="height:320vh"><div class="fermo"><canvas id="c6" data-n="48" data-nv="0" aria-label="Il titolo Stolen Voices da vicino, poi la custodia in piedi su un tavolo di lacca nera e il CD che esce con i riflessi d’arcobaleno"></canvas>
+<div class="dice"><div><b>6</b><h2>Stolen Voices</h2><p>La vostra copertina vera e un CD con i riflessi calcolati sui solchi. Scorri: dal titolo in oro si arriva al disco.<small>In testa alla pagina del disco.</small></p></div></div></div></section>
 
-<footer class="coda"><h2>Dimmi com’è andata</h2><p>Bastano il numero e una parola: va bene, da ritoccare, no. Questa pagina è nascosta a Google e non è collegata al resto del sito.</p></footer>
-<script src="nastro.js?v=28145052"></script><script src="partitura.js?v=28145052"></script><script src="nube.js?v=28145052"></script><script src="prove.js?v=28145052"></script>
+<footer class="coda"><h2>Dimmi com’è andata</h2><p>Bastano il numero e una parola: va bene, da ritoccare, no. Questa pagina è nascosta a Google e non è collegata al resto del sito.</p><p><a href="../anteprima/">Guardale dentro le pagine del sito</a></p></footer>
+<script src="nastro.js?v=28152508"></script><script src="partitura.js?v=28152508"></script><script src="nube.js?v=28152508"></script><script src="prove.js?v=28152508"></script>
 </body>
 </html>

@@ -48,6 +48,16 @@ for j,o in enumerate(dav[:20]):
         VIBRA.append((o,(j-4)//4))
 # --- luci
 ch=luce('chiave',(-60,74,40),(0,2,0),(56,7),2.3,(1,.79,.52)); luce('lama',(46,58,34),(6,0,0),(34,3),.8,(1,.86,.66)); luce('bordo',(80,20,20),(10,20,3),(26,8),1.2,(1,.66,.38)); lc=luce('corde',(120,-34,34),(-6,-14,1),(60,16),3.6,(1,.84,.62)); luce('sotto',(-30,-60,26),(-4,-18,-6),(40,14),.7,(1,.62,.34)); nm=luce('nome',(0,64,46),(0,2,0),(9,9),1.2,(1,.88,.68))
+# un pannello morbido che si specchia solo nel nome, dalla parte opposta alla macchina: alla fine tutte le lettere sono accese
+sn=bpy.data.collections.new('solo nome'); sc.collection.children.link(sn); sn.objects.link(nome); rn=luce('specchio del nome',(9,58,40),(0,2,0),(92,34),1.0,(1,.84,.56)); rn.light_linking.receiver_collection=sn
+# pannelli con il bordo sfumato: nel metallo si vedono sfumature morbide, non rettangoli
+def sfuma(o,k=2.2):
+    l=o.data; l.use_nodes=True; t=l.node_tree; n=t.nodes; em=next(x for x in n if x.type=='EMISSION'); g=n.new('ShaderNodeNewGeometry'); s=n.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Parametric'],s.inputs[0]); f=[]
+    for c in 'XY':
+        a=n.new('ShaderNodeMath'); a.operation='MULTIPLY_ADD'; a.inputs[1].default_value=2; a.inputs[2].default_value=-1; t.links.new(s.outputs[c],a.inputs[0]); q=n.new('ShaderNodeMath'); q.operation='MULTIPLY'; t.links.new(a.outputs[0],q.inputs[0]); t.links.new(a.outputs[0],q.inputs[1]); u=n.new('ShaderNodeMath'); u.operation='SUBTRACT'; u.use_clamp=True; u.inputs[0].default_value=1; t.links.new(q.outputs[0],u.inputs[1]); f.append(u)
+    m=n.new('ShaderNodeMath'); m.operation='MULTIPLY'; t.links.new(f[0].outputs[0],m.inputs[0]); t.links.new(f[1].outputs[0],m.inputs[1]); z=n.new('ShaderNodeMath'); z.operation='MULTIPLY'; z.inputs[1].default_value=k; t.links.new(m.outputs[0],z.inputs[0]); t.links.new(z.outputs[0],em.inputs['Strength'])
+nm.data.size=26*S; nm.data.size_y=15*S; ch.data.size=70*S; ch.data.size_y=12*S
+for o in (ch,nm,lc,rn): sfuma(o)
 cam=camera((-30,-20,6),(0,0,0),50,(0,0,0),4)
 sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=1.0; sc.render.motion_blur_position='CENTER'; sc.frame_start=0; sc.frame_end=N
 mira=lambda o,m: setattr(o,'rotation_euler',(V(m)*S-o.location).to_track_quat('-Z','Y').to_euler())
@@ -59,7 +69,9 @@ for f in quali:
     if os.environ.get('VERT'):   # verticale per i telefoni: le corde salgono verso chi legge, poi il nome a tutta larghezza
         K=json.loads(os.environ['VERT']) if os.environ['VERT'][0]=='{' else VERTI
         p=mis(mis(K['p0'],K['p1'],e),K['p2'],g); m=mis(mis(K['m0'],K['m1'],liscio(.04,.70,x)),K['m2'],g); fu=mis(K['f0'],K['f1'],liscio(.18,.60,x)); cam.data.lens=mis((K['l0'],),(K['l1'],),e)[0]; cam.data.dof.aperture_fstop=mis((5.0,),(3.6,),e)[0]+.8*g; punta(cam,p,m,fu,mis((K['r0'],),(K['r1'],),e)[0])
-    ch.location=V((-104+72*liscio(.10,1,x),74,40))*S; mira(ch,(0,2,0)); nm.location=V((-34+58*liscio(.52,1,x),60,48))*S; mira(nm,(-14+27*liscio(.52,1,x),2,0)); nm.data.energy=1.5*liscio(.46,.66,x); lc.data.energy=3.6-1.3*e
+    rn.data.energy=float(os.environ.get('RN','.9'))*liscio(.42,.92,x); d_=V(m)-V(p); dn=V((0,2,0))-V(p); q_=V((0,2,0))+V((dn.x,dn.y,-dn.z)).normalized()*62; rn.location=q_*S; mira(rn,(0,2,0))
+    ch.data.energy=2.3*(1-.52*liscio(.52,.95,x));
+    ch.location=V((-104+72*liscio(.10,1,x),74,40))*S; mira(ch,(0,2,0)); nm.location=V((-34+58*liscio(.52,1,x),60,48))*S; mira(nm,(-14+27*liscio(.52,1,x),2,0)); nm.data.energy=1.5*liscio(.46,.66,x)*(1-.35*liscio(.75,1,x)); lc.data.energy=3.6-1.3*e
     for o,j in VIBRA:
         a=max(0,1-(x-.05-.10*j)/.58)**2 if x>.05+.10*j else 0; kb=o.data.shape_keys.key_blocks['v']
         if kb.id_data.animation_data: kb.keyframe_delete('value')

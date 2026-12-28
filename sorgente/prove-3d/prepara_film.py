@@ -13,7 +13,7 @@ def film(sorg,cart,n,id_,q=74,voce='n',luce=False,passo=1,interpola=True):
     base=[i for i in range(n) if i%p==0 or i==n-1]; im={i:cv2.imread(f'{sorg}/{i:03d}.png') for i in base}
     if interpola and p==2:
         for a,b in zip(base,base[1:]):
-            if b-a==2: im[a+1]=cv2.imread(f'{sorg}/{a+1:03d}.png') if a+1 in c else mezzo(im[a],im[b])
+            if b-a==2 and a+1 not in im: im[a+1]=cv2.imread(f'{sorg}/{a+1:03d}.png') if a+1 in c else mezzo(im[a],im[b])
     scelti=[i for i in sorted(im) if i%passo==0 or i==n-1]; d=f'pagina/{cart}'; shutil.rmtree(d,ignore_errors=True); os.makedirs(d); tot=0
     for k,i in enumerate(scelti): v=grado(im[i]) if luce else im[i]; Image.fromarray(cv2.cvtColor(v,cv2.COLOR_BGR2RGB)).save(f'{d}/{k:03d}.webp',quality=q,method=5); tot+=os.path.getsize(f'{d}/{k:03d}.webp')
     f='pagina/index.html'; t=open(f,encoding='utf-8').read(); t,k=re.subn(rf'(id="{id_}"[^>]* data-{voce}=")\d+',rf'\g<1>{len(scelti)}',t); assert k==1; open(f,'w',encoding='utf-8').write(t); print(cart,len(scelti),'fotogrammi, veri uno su',p,round(tot/1e6,2),'MB'); return len(scelti)

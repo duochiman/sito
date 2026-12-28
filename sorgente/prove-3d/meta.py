@@ -115,7 +115,7 @@ qG=lambda t: -.30+1.75*dolce(.05,.46,t); qD=lambda t: -.32+1.62*(lambda u: u*u*(
 if COSA=='tutto':
     tt=np.linspace(0,1,2001); qq=np.array([qD(x) for x in tt]); FO.traccia(np.interp(FO.q,qq,tt,left=.36,right=2)*T_,T_)
 if __name__=='__main__':
-    VERTI=dict(p0=(8.6,6.6,13.5),p1=(9.5,10.5,31.),p2=(-3.6,30.5,27.6),m0=(.9,16.4,3.6),m1=(2.6,16.2,1.5),m2=(3.2,17.6,-3.2),l=(40,40,43),r=(.10,-.03))
+    VERTI=dict(p0=(8.6,6.6,13.5),p1=(9.5,10.5,31.),p2=(-3.6,30.5,27.6),m0=(.9,16.4,3.6),m1=(2.6,16.2,1.5),m2=(4.5,17.5,-3.2),l=(40,40,39),r=(.10,-.03))
     for f in quali:
         x=f/(N-1)
         for k,fn in (('G',qG),('D',qD),('S',qS)):

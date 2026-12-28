@@ -110,7 +110,7 @@ for f in quali:
     Mc=cdp.matrix_world; ce=Mc.translation; asse=(Mc.to_3x3()@V((0,0,-1))).normalized(); sc.inputs['Centro'].default_value=ce; sc.inputs['Asse'].default_value=asse
     p=mis((-12.6,-12.4,12.4),(-3.4,-50,8.6),liscio(0,.98,x)**1.15); mi=mis((-2.7,-.15,9.55),(3.0,0,5.55),liscio(.02,.92,x)); fu=mis((-3.6,-.25,9.9),(-.6,-.15,9.),liscio(.10,.60,x))
     cam.data.lens=mis((52,),(62,),e)[0]; cam.data.dof.aperture_fstop=mis((4.6,),(3.6,),e)[0]; punta(cam,p,mi,fu,-.06*(1-e))
-    if os.environ.get('VERT'): p=mis((-9.5,-14.5,11.8),(-3.0,-54,9.0),liscio(0,.98,x)**1.15); mi=mis((-2.7,-.15,9.0),(3.1,0,6.0),liscio(.02,.92,x)); fu=mis((-3.2,-.2,9.9),(-.6,-.15,8.),liscio(.10,.60,x)); punta(cam,p,mi,fu,-.05*(1-e)); cam.data.lens=mis((46,),(62,),e)[0]
+    if os.environ.get('VERT'): p=mis((-9.5,-14.5,11.8),(-3.0,-54,9.0),liscio(0,.98,x)**1.15); mi=mis((-2.7,-.15,9.0),(3.1,0,6.0),liscio(.02,.92,x)); fu=mis((-3.2,-.2,9.9),(-.6,-.15,8.),liscio(.10,.60,x)); punta(cam,p,mi,fu,-.05*(1-e)); cam.data.lens=mis((46,),(54,),e)[0]
     if os.environ.get('POSA')=='testa': p,mi,fu=(-9.5,-56,8.4),(-4.6,0,6.1),(-.6,-.15,8.); punta(cam,p,mi,fu); cam.data.lens=57
     if os.environ.get('POSA')=='alta': p,mi,fu=(-3.0,-54,9.0),(3.1,0,6.0),(-.6,-.15,8.); punta(cam,p,mi,fu); cam.data.lens=62
     pp=mis((64,-12,14),(39,-52,26),liscio(-.12,.85,x)); PAN.location=V(pp)*S; PAN.rotation_euler=(V((0,0,7))-V(pp)).to_track_quat('Z','Y').to_euler()
