@@ -29,7 +29,7 @@ def gruppo(): # quote dell'onda (liscia) e del distacco (a scaglie), uguali per 
 ONDA=gruppo(); QUOTE={'G':[],'D':[],'S':[]}
 def oro(t):
     b=nd(t,'ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value=(1.,.66,.235,1); b.inputs['Metallic'].default_value=1; b.inputs['Roughness'].default_value=.175; return b
-def trasforma(m,sax=False,normale=None):
+def trasforma(m,sax=False,normale=None,interno=False):
     t=m.node_tree; out=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0]; orig=out.inputs['Surface'].links[0].from_socket; g=nd(t,'ShaderNodeGroup'); g.node_tree=ONDA; liscia,scaglie=g.outputs['Liscia'],g.outputs['Scaglie']; tr=nd(t,'ShaderNodeBsdfTransparent')
     def q(k): v=nd(t,'ShaderNodeValue'); QUOTE[k].append(v); return v.outputs[0]
     if not sax:
@@ -41,6 +41,7 @@ def trasforma(m,sax=False,normale=None):
         # il fronte: una riga di luce sottile con una coda calda
         fr=mt(t,'MULTIPLY',mt(t,'EXPONENT',mt(t,'MULTIPLY',mt(t,'POWER',mt(t,'DIVIDE',mt(t,'SUBTRACT',df,.010),.013),2),-1)),2.6); em=nd(t,'ShaderNodeEmission'); em.inputs['Color'].default_value=(1,.62,.22,1); t.links.new(fr,em.inputs['Strength']); ad=nd(t,'ShaderNodeAddShader'); t.links.new(mx.outputs[0],ad.inputs[0]); t.links.new(em.outputs[0],ad.inputs[1])
         dd=mt(t,'SUBTRACT',scaglie,D); vi=mt(t,'GREATER_THAN',dd,0.); bo=nd(t,'ShaderNodeEmission'); bo.inputs['Color'].default_value=(1,.55,.16,1); t.links.new(mt(t,'MULTIPLY',mt(t,'SUBTRACT',1,mt(t,'DIVIDE',dd,.022),cl=True),1.1),bo.inputs['Strength']); a2=nd(t,'ShaderNodeAddShader'); t.links.new(ad.outputs[0],a2.inputs[0]); t.links.new(bo.outputs[0],a2.inputs[1]); fin=nd(t,'ShaderNodeMixShader'); t.links.new(vi,fin.inputs[0]); t.links.new(tr.outputs[0],fin.inputs[1]); t.links.new(a2.outputs[0],fin.inputs[2]); t.links.new(fin.outputs[0],out.inputs['Surface'])
+        if interno: t.links.new(orig,a2.inputs[0])   # l'interno della cassa resta legno scuro: l'oro è solo fuori
     else:
         A=q('S'); dd=mt(t,'SUBTRACT',A,scaglie); vi=mt(t,'GREATER_THAN',dd,0.); bo=nd(t,'ShaderNodeEmission'); bo.inputs['Color'].default_value=(1,.55,.16,1); t.links.new(mt(t,'MULTIPLY',mt(t,'SUBTRACT',1,mt(t,'DIVIDE',dd,.045),cl=True),.8),bo.inputs['Strength']); a2=nd(t,'ShaderNodeAddShader'); t.links.new(orig,a2.inputs[0]); t.links.new(bo.outputs[0],a2.inputs[1]); fin=nd(t,'ShaderNodeMixShader'); t.links.new(vi,fin.inputs[0]); t.links.new(tr.outputs[0],fin.inputs[1]); t.links.new(a2.outputs[0],fin.inputs[2]); t.links.new(fin.outputs[0],out.inputs['Surface'])
 def immagine(t,file,uv,col='sRGB'): i=nd(t,'ShaderNodeTexImage',interpolation='Cubic'); i.image=bpy.data.images.load(QUI+file); i.image.colorspace_settings.name=col; t.links.new(uv,i.inputs['Vector']); return i
@@ -66,6 +67,9 @@ COR={}
 if COSA!='sax':
     MV=mat_violino(); cs=Cassa(); tavola(cs,MV['vernice'],MV['taglio'],perno); fasce(cs,MV['acero'],perno); _,z0=ponticello(cs,MV['ponte'],perno); COR,DC=corde(z0,MV,perno); cordiera(MV['ebano'],None,perno); tastiera(MV['ebano'],perno)
     for m in MV.values(): trasforma(m)
+    buio=mat('interno',(.030,.013,.006),0,.8)[0]; trasforma(buio,interno=True)
+    for o in sc.objects:
+        if o.name.startswith('fondo'): o.data.materials.clear(); o.data.materials.append(buio)
     VIBRA=[]
     for nome,amp,rit in (('la',.40,.0),('re',.30,.05)):
         o=COR[nome]; k=o.data.splines[0]; co=np.array([p.co[:3] for p in k.points]); yb,yn=16.*S,48.6*S; u=np.clip((co[:,1]-yb)/(yn-yb),0,1); o.shape_key_add(name='b'); sk=o.shape_key_add(name='v')
