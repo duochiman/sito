@@ -4,20 +4,59 @@ import sys,re,json,shutil,pathlib,html
 D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; HTML='--html' in sys.argv; Q=pathlib.Path(__file__).parent
 SITO='https://duochiman.com'
 NO='' if ONLINE else '<!-- da togliere il giorno in cui il sito va su duochiman.com -->\n<meta name="robots" content="noindex">\n'
-VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('concerti','Concerti'),('media','Media'),('./#app','L’app'),('contacts','Contatti')]
+VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('disco','Il disco'),('concerti','Concerti'),('media','Media'),('./#app','L’app'),('contacts','Contatti')]
 RETI='<a class="tasto" href="https://www.instagram.com/duochiman">Instagram</a><a class="tasto" href="https://www.youtube.com/@duochiman">YouTube</a><a class="tasto" href="https://www.facebook.com/share/1D6CiiQRPR/">Facebook</a>'
 INVITO='<section class="invito"><div class="largo sale"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>'
 # GitHub tiene i file in memoria dieci minuti: il numero dopo ?v= cambia quando cambia il file, così nessuno vede pezzi vecchi e nuovi insieme
 import hashlib
-V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js')}
+V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nastro/partitura.js','nastro/nastro.js')}
 def ico(n):
     s=(Q/f'icone/{n}.svg').read_text(encoding='utf-8'); return '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'+''.join(re.findall(r'<path[^>]*/>',s))+'</svg>'
 SOCIAL=''.join(f'<a href="{h}" aria-label="{a}" title="{n}">{ico(i)}</a>' for i,n,h,a in (('instagram','Instagram','https://www.instagram.com/duochiman','Il Duo Chiman su Instagram'),('youtube','YouTube','https://www.youtube.com/@duochiman','Il Duo Chiman su YouTube'),('facebook','Facebook','https://www.facebook.com/share/1D6CiiQRPR/','Il Duo Chiman su Facebook'),('envelope','duochiman@gmail.com','mailto:duochiman@gmail.com','Scrivi a duochiman@gmail.com')))
 LUCE='<dialog id="luce"><div></div><button aria-label="Chiudi">×</button><button class="prec" aria-label="Foto precedente">‹</button><button class="succ" aria-label="Foto successiva">›</button></dialog>'
 
+# ogni pagina italiana ne genera una inglese, nella cartella en: testi in inglese.json, indirizzi in SLUG
+SLUG={'index':'','chi-siamo':'the-duo','progetti':'programmes','disco':'stolen-voices','concerti':'concerts','media':'media','organizzatori':'presenters','contacts':'contact','privacy-policy':'privacy'}
+ING=json.loads((Q/'inglese.json').read_text(encoding='utf-8')); DIZ=ING['traduzioni']; UGUALI=set(ING['uguali']); MANCA={}
+MESI=dict(zip('gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(),'January February March April May June July August September October November December'.split()))
+def tr(x,dove='',avvisa=True):
+    k=re.sub(r'\s+',' ',x).strip()
+    if not re.search('[A-Za-zÀ-ú]',k): return x
+    d=re.fullmatch(r'(\d+) ([a-z]+)( \d{4})?',k)
+    q=re.fullmatch(r'JPG, (\d+),(\d) MB',k)
+    if q: v=f'JPG, {q[1]}.{q[2]} MB'
+    elif d and d[2] in MESI: v=f'{d[1]} {MESI[d[2]]}{d[3] or ""}'
+    elif k in DIZ: v=DIZ[k]
+    elif k+'.' in DIZ: v=DIZ[k+'.'].rstrip('.')
+    elif k in UGUALI or not avvisa: v=k
+    else: MANCA.setdefault(k,dove); v=k
+    return x[:len(x)-len(x.lstrip())]+v+x[len(x.rstrip()):]
+def tr_dati(v):
+    if isinstance(v,dict): return {k:(w if k in ('@id','@type','@context','url','image','logo','sameAs','email','d','startDate') else tr_dati(w)) for k,w in v.items()}
+    return [tr_dati(w) for w in v] if isinstance(v,list) else tr(v,avvisa=False) if isinstance(v,str) else v
+def inglese(t,nome):
+    def tag(m):
+        g=m[0]
+        def at(a): return f'{a[1]}="{html.escape(tr(html.unescape(a[2]),nome),True)}"'
+        if g.startswith('<meta'):
+            if re.search('name="description"|og:title|og:description',g): g=re.sub(r'(content)="([^"]*)"',at,g)
+        else: g=re.sub(r'(?<=\s)(alt|aria-label|title|data-fatto|data-ferma)="([^"]+)"',at,g)
+        return g
+    fuori=[]
+    for q in re.split(r'(<script.*?</script>|<style.*?</style>|<[^>]+>)',t,flags=re.S):
+        if q.startswith('<script'):
+            j=re.fullmatch(r'(<script type="application/(?:ld\+)?json"[^>]*>)(.*)(</script>)',q,re.S); fuori.append(j[1]+json.dumps(tr_dati(json.loads(j[2])),ensure_ascii=False)+j[3] if j else q)
+        elif q.startswith('<'): fuori.append(re.sub(r'<.*>',tag,q,flags=re.S))
+        else: fuori.append(html.escape(tr(html.unescape(q),nome),False))
+    t=''.join(fuori); v=SLUG[nome]
+    t=t.replace('<html lang="it">','<html lang="en" data-radice="../">').replace('content="it_IT"','content="en_GB"')
+    t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|foto/|stile\.css|sito\.js|apertura\.js|nastro/)',r'\1../\2',t); t=re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
+    via='' if nome=='index' else nome; t=t.replace(f'<link rel="canonical" href="{SITO}/{via}">',f'<link rel="canonical" href="{SITO}/en/{v}">').replace(f'<meta property="og:url" content="{SITO}/{via}">',f'<meta property="og:url" content="{SITO}/en/{v}">')
+    t=re.sub(r'<a class="lingua"[^>]*>EN</a>',f'<a class="lingua" href="../{via}" lang="it" hreflang="it" aria-label="Versione italiana">IT</a>',t)
+    return re.sub(r'href="('+'|'.join(k for k in SLUG if k!='index')+r')(#[\w-]+)?"',lambda m:f'href="{SLUG[m[1]]}{m[2] or ""}"',t)
 def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None):
     via='' if nome=='index' else nome
-    nav=''.join(f'<a href="{h}"'+(' aria-current="page"' if h==nome else '')+f'>{t}</a>' for h,t in VOCI)
+    nav=''.join(f'<a href="{h}"'+(' aria-current="page"' if h==nome else '')+f'>{t}</a>' for h,t in VOCI)+f'<a class="lingua" href="en/{SLUG[nome]}" lang="en" hreflang="en" aria-label="English version">EN</a>'
     ld=''.join(f'<script type="application/ld+json">{json.dumps(d,ensure_ascii=False)}</script>\n' for d in (dati or []))
     pre=''.join(f'<link rel="preload" as="image" href="img/{f}.webp" media="{m}" fetchpriority="high">\n' for f,m in (zip(foto,('(min-width:861px)','(max-width:860px)')) if foto else []))
     e=html.escape
@@ -29,6 +68,7 @@ def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None):
 <title>{e(titolo,False)}</title>
 <meta name="description" content="{e(descr)}">
 {NO}<link rel="canonical" href="{SITO}/{via}">
+<link rel="alternate" hreflang="it" href="{SITO}/{via}"><link rel="alternate" hreflang="en" href="{SITO}/en/{SLUG[nome]}"><link rel="alternate" hreflang="x-default" href="{SITO}/{via}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Duo Chiman"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="{e(titolo)}"><meta property="og:description" content="{e(descr)}">
 <meta property="og:url" content="{SITO}/{via}"><meta property="og:image" content="{SITO}/img/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -43,13 +83,15 @@ def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None):
 <button id="apri" aria-label="Apri il menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h20M3 18h20"/></svg></button>
 <div>{nav}</div></div></nav>
 {corpo.strip() if '<main' in corpo else '<main>'+chr(10)+corpo.strip()+chr(10)+'</main>'}
-<footer><div class="largo"><p>© <span id="anno">2026</span> Duo Chiman. All rights reserved.</p><div class="social">{SOCIAL}</div><a href="privacy-policy">Privacy</a></div></footer>
+<footer><div class="largo"><p>© <span id="anno">2026</span> Duo Chiman. All rights reserved.</p><div class="social">{SOCIAL}</div><span class="piede"><a href="organizzatori">Per chi organizza</a><a href="privacy-policy">Privacy</a></span></div></footer>
 <script src="sito.js?v={V["sito.js"]}" defer></script>{script}
 </body>
 </html>
 '''
     if HTML: t=re.sub(r'href="(chi-siamo|progetti|concerti|media|contacts|privacy-policy)(#[\w-]+)?"',lambda m:f'href="{m[1]}.html{m[2] or ""}"',t).replace('href="./#app"','href="index.html#app"').replace('href="./"','href="index.html"')
+    t=re.sub(r'(?<=[Oo]p\.) (?=94)','\u00a0',t)   # il numero d'opera non va a capo da solo
     (D/f'{nome}.html').write_text(t,encoding='utf-8')
+    (D/'en').mkdir(exist_ok=True); (D/f'en/{SLUG[nome] or "index"}.html').write_text(re.sub(r'(?<=[Oo]p\.) (?=94)','\u00a0',inglese(t,nome)),encoding='utf-8')
 
 MIS={}
 def mis(n):
@@ -83,6 +125,7 @@ def lista(v,extra=''): return f'<ul class="lista"{extra}>'+''.join(f'<li data-d=
 BREVE={'2027-02-13':'Teatro Tenda, Monteroni di Lecce. Stagione «Opera Prima».','2027-02-20':'Aula Magna, Università della Tuscia, Viterbo.','2027-08-05':'Barletta Piano Festival.','2027-09-11':'Museo Castromediano, Lecce. «Musica al Museo».','2027-10-28':'Oratorio del Gonfalone, Roma.'}
 SEDE={'2027-02-13':('Teatro Tenda, Melograni Martino','Monteroni di Lecce','LE'),'2027-02-20':('Aula Magna, Università degli Studi della Tuscia','Viterbo','VT'),'2027-08-05':('Barletta Piano Festival','Barletta','BT'),'2027-09-11':('Museo Castromediano','Lecce','LE'),'2027-10-28':('Oratorio del Gonfalone','Roma','RM')}
 FUTURI=CONC[0][1]
+for d,g,l,t_ in FUTURI: DIZ[f'{l}. {t_}']=tr(l,'concerti')+'. '+tr(t_,'concerti')
 DATE=[{'d':d,'g':f'{g} {d[:4]}','p':f'{l}. {t}','b':BREVE[d]} for d,g,l,t in FUTURI]
 PROSSIMI=f'<script type="application/json" id="prossimi">{json.dumps(DATE,ensure_ascii=False)}</script>'
 PROSSIMO=f'<div class="grande sale" data-p><b data-v="g">{DATE[0]["g"]}</b><p data-v="p">{DATE[0]["p"]}</p></div>'
@@ -162,7 +205,7 @@ corpo=f'''
 <section class="progetti" id="progetti"><div class="largo">
   <h2 class="sale">Due programmi da concerto</h2>
   <div class="carte">
-    <article class="carta tre sale"><img src="img/cassaforte-q.webp" alt="Un violino e un flauto in miniatura, illuminati d’oro dentro la cassaforte" {mis('cassaforte-q')} loading="lazy"><div><h3><a href="progetti">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e la n. 2 di Sergej Prokofiev, per sax soprano.</p></div></article>
+    <article class="carta tre sale"><img src="img/cassaforte-q.webp" alt="Un violino e un flauto in miniatura, illuminati d’oro dentro la cassaforte" {mis('cassaforte-q')} loading="lazy"><div><h3><a href="progetti">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e quella in Re maggiore op. 94 di Sergej Prokofiev, per sax soprano.</p></div></article>
     <article class="carta tre sale"><img src="img/fogli-q.webp" alt="Camilla e Marco lanciano verso chi guarda i fogli di una partitura" {mis('fogli-q')} loading="lazy"><div><h3><a href="progetti#reflects-francais">Reflects Français<br><em>dal Sogno alla Danza</em></a></h3><p>Il programma più virtuoso: «Nuée ardente» di Vincent David, la «Sonata à la manière de Francis Poulenc» di Wijnand van Klaveren e una trascrizione ardita, «Le Bœuf sur le toit» di Darius Milhaud.</p></div></article>
   </div>
 </div></section>
@@ -175,10 +218,10 @@ corpo=f'''
     <a class="tasto altro" href="concerti">Tutti i concerti</a>
   </div>
 </div></section>
-<section class="ascolta" id="app"><div class="largo">
+<section class="ascolta" id="app"><canvas id="spartito" data-v="{V["nastro/partitura.js"]}{V["nastro/nastro.js"]}" aria-hidden="true"></canvas><div class="largo">
   <div class="sale"><h2>La partitura prende vita mentre si suona</h2>
   <p>«Run, bird» dalla Fuzzy Bird Sonata di Takashi Yoshimatsu, fatto con la nostra app. L’azzurro è il saxofono, l’oro è il pianoforte: chi non legge la musica la può seguire lo stesso.</p>
-  <div class="reti"><a class="tasto pieno" href="https://www.instagram.com/reel/DhTD3UbIlE-/">Guardalo con l’audio</a><a class="tasto" href="media">Tutti i video</a></div></div>
+  <div class="reti"><button class="tasto pieno" id="suona" data-ferma="Ferma l’audio">Ascolta</button><a class="tasto" href="https://www.instagram.com/reel/DhTD3UbIlE-/">Guarda il Reel</a></div></div>
   <div class="telefono tre sale"><video id="reel" src="video/run-bird.mp4" poster="img/run-bird.webp" muted loop playsinline preload="metadata" aria-label="Il duo suona Run, bird con la partitura illuminata"></video></div>
 </div></section>
 <section class="app" id="come-funziona"><div class="largo">
@@ -209,7 +252,7 @@ corpo=testata('Il Duo','Marco Mancini al saxofono, Camilla Chiga al pianoforte.'
 </div></section>
 <section class="fascia curriculum"><div class="largo">
   <div class="voce sale"><h2>La ricerca</h2><div><p>L’attività artistica del Duo Chiman si fonda su un progetto di ricerca interpretativa e trascrittiva unico nel panorama cameristico italiano, volto alla riscoperta e alla valorizzazione dei grandi capolavori della letteratura classica originariamente concepiti per altri strumenti solisti, quali violino, flauto, clarinetto e ulteriori strumenti affini, adattati ed eseguiti attraverso le diverse taglie della famiglia dei Saxofoni.</p><p>Tale lavoro mira a restituire nuova veste timbrica e fedeltà strutturale a pagine cardine del repertorio cameristico, coniugando la profondità armonica e sinfonica del pianoforte con la duttilità espressiva e la cantabilità del saxofono, affiancando a questo percorso anche il repertorio originale dedicato alla formazione.</p></div></div>
-  <div class="voce sale"><h2>Il disco</h2><div><p>A testimonianza di questa ricerca artistica, nel gennaio 2027 esce per l’etichetta discografica internazionale Da Vinci Classics il progetto matrice del duo, dedicato alla Sonata in La maggiore di César Franck (originariamente per violino e pianoforte) e alla Sonata in Re maggiore op. 94 di Sergej Prokofiev (originariamente per flauto e pianoforte), entrambe realizzate nella versione per saxofono e pianoforte.</p><p><a href="progetti">Il programma, Metamorfosi Sonore</a></p></div></div>
+  <div class="voce sale"><h2>Il disco</h2><div><p>A testimonianza di questa ricerca artistica, nel gennaio 2027 esce per l’etichetta discografica internazionale Da Vinci Classics il progetto matrice del duo, dedicato alla Sonata in La maggiore di César Franck (originariamente per violino e pianoforte) e alla Sonata in Re maggiore op. 94 di Sergej Prokofiev (originariamente per flauto e pianoforte), entrambe realizzate nella versione per saxofono e pianoforte.</p><p><a href="disco">Stolen Voices, il disco</a></p></div></div>
   <div class="voce sale"><h2>I premi</h2><div><p>Nel corso del 2026 il Duo Chiman si è affermato in ambito concorsuale aggiudicandosi due Primi Premi Assoluti nella categoria musica da camera: il Primo Premio Assoluto al Concorso Internazionale di Musica da Camera di Magliano Sabina e il Primo Premio Assoluto al Concorso Musicale Internazionale «Don Vincenzo Vitti» di Castellana Grotte.</p></div></div>
   <div class="voce sale"><h2>I concerti</h2><div><p>L’attività concertistica vede il duo regolarmente ospite di prestigiose stagioni musicali, festival e istituzioni culturali su tutto il territorio nazionale.</p><p>Tra gli impegni più rilevanti si segnalano i concerti per la Camerata Musicale Barese a Bari, la Camerata Musicale Salentina a Lecce, il Festival da Camera del Capo di Leuca, l’Associazione Mozart Italia presso il Museo Sigismondo Castromediano di Lecce, la Stagione Concertistica dell’Università degli Studi della Tuscia a Viterbo, l’Associazione Musicale «Opera Prima» di Arnesano, la rassegna Primavera Musicale presso il Palazzo Baronale di Torchiara, l’Associazione Artevives di Bisceglie e il Barletta Piano Festival.</p></div></div>
 </div></section>
@@ -218,6 +261,7 @@ corpo=testata('Il Duo','Marco Mancini al saxofono, Camilla Chiga al pianoforte.'
   <div class="reti"><a class="tasto pieno" href="progetti">I loro progetti</a><a class="tasto" href="concerti">I concerti</a></div></div></section>
 {INVITO}
 '''
+BIO=''.join(re.findall(r'<div class="testo sale">(.*?)</div>',corpo,re.S)[:1]+[re.sub(r'<p><a [^>]*>.*?</a></p>','',x) for x in re.findall(r'<div class="voce sale"><h2>[^<]*</h2><div>(.*?)</div></div>',corpo,re.S)])
 pagina('chi-siamo','Il Duo: Marco Mancini e Camilla Chiga | Duo Chiman','Il curriculum del Duo Chiman: Camilla Chiga, pianoforte, e Marco Mancini, saxofono. Il disco per Da Vinci Classics, i premi del 2026, i concerti.',corpo,[GRUPPO],foto=('nero','nero-v'))
 
 # ---------------------------------------------------------------- progetti
@@ -228,7 +272,7 @@ corpo=testata('Progetti',f'<h2 class="met" id="metamorfosi-sonore">{MET}</h2><p>
   <figure class="sale"><img src="img/cassaforte.webp" alt="Un violino in miniatura e un piccolo strumento a fiato dorato, dentro la cassaforte" {mis('cassaforte')} loading="lazy"></figure>
   <ul class="opere">
     <li class="sale"><span class="chi">César Franck</span><span class="cosa">Sonata in La maggiore per violino e pianoforte<span>Versione per saxofono contralto e pianoforte, trascritta dal duo. Nel video, un estratto del III movimento.</span></span>{lett('kdwel25pLCs','video-franck','Guarda il video: Sonata di César Franck, estratto del III movimento')}</li>
-    <li class="sale"><span class="chi">Sergej Prokofiev</span><span class="cosa">Sonata n. 2 in Re maggiore op. 94 per flauto e pianoforte<span>Versione per saxofono soprano e pianoforte, trascritta dal duo. Nel video, un estratto del IV movimento.</span></span>{lett('X6i5SNoBMAY','video-prokofiev','Guarda il video: Sonata n. 2 di Sergej Prokofiev, estratto del IV movimento')}</li>
+    <li class="sale"><span class="chi">Sergej Prokofiev</span><span class="cosa">Sonata in Re maggiore op. 94 per flauto e pianoforte<span>Versione per saxofono soprano e pianoforte, trascritta dal duo. Nel video, un estratto del IV movimento.</span></span>{lett('X6i5SNoBMAY','video-prokofiev','Guarda il video: Sonata op. 94 di Sergej Prokofiev, estratto del IV movimento')}</li>
   </ul>
 </div></section>
 <section class="fascia vino programma" id="reflects-francais"><div class="largo">
@@ -249,6 +293,54 @@ corpo=testata('Progetti',f'<h2 class="met" id="metamorfosi-sonore">{MET}</h2><p>
 '''
 pagina('progetti','Progetti: Metamorfosi Sonore e Reflects Français | Duo Chiman','I programmi da concerto del Duo Chiman: Metamorfosi Sonore, con le sonate di Franck e Prokofiev trascritte per sax e pianoforte, e Reflects Français.',corpo,[],foto=('fronte','fronte-q'))
 
+
+# ---------------------------------------------------------------- il disco (durate, crediti e strumenti dal booklet, C01279)
+TRACCE=[('César Franck','Sonata in La maggiore per violino e pianoforte','Trascrizione del duo per sax contralto e pianoforte',[('Allegretto ben moderato','6:42'),('Allegro','8:17'),('Recitativo-Fantasia. Ben moderato','7:16'),('Allegretto poco mosso','6:45')]),
+('Sergej Prokofiev','Sonata in Re maggiore op. 94 per flauto e pianoforte','Trascrizione del duo per sax soprano e pianoforte',[('Moderato','8:16'),('Scherzo. Presto','4:59'),('Andante','3:52'),('Allegro con brio','7:13')])]
+sec=lambda m:int(m.split(':')[0])*60+int(m.split(':')[1]); mm=lambda s_:f'{s_//60}:{s_%60:02d}'
+def brani():
+    n=0; f=''
+    for chi,op,tr_,v in TRACCE:
+        righe=''
+        for m,d in v: n+=1; righe+=f'<li><i>{n}</i><span>{m}</span><time datetime="PT{d.split(":")[0]}M{int(d.split(":")[1])}S">{d}</time></li>'
+        f+=f'<div class="brano sale"><h3><span class="chi">{chi}</span><span>{op}</span></h3><p>{tr_}</p><ol>{righe}</ol><p class="somma">{mm(sum(sec(d) for _,d in v))}</p></div>'
+    return f
+CREDITI=[('Registrazione','Farina Pianoforti, Ostuni (BR), 5 e 6 dicembre'),('Ripresa del suono, mix e mastering','Giovanni Chiapparino'),('Pianoforte','Steinway & Sons, modello D'),('Sax contralto','Yamaha YAS-875 Custom EX'),('Sax soprano','Selmer Mark VI'),('Fotografie','Vincenzo Tasco'),('Etichetta','Da Vinci Classics, C01279')]
+ALBUM={"@context":"https://schema.org","@type":"MusicAlbum","name":"Stolen Voices","url":SITO+"/disco","image":SITO+"/img/stolen-voices-copertina.jpg","byArtist":{"@type":"MusicGroup","name":"Duo Chiman","url":SITO+"/"},"numTracks":8,"recordLabel":"Da Vinci Classics","genre":"Musica da camera","track":[{"@type":"MusicRecording","position":i+1,"name":f"{chi}, {op}: {m}","duration":f"PT{d.split(':')[0]}M{int(d.split(':')[1])}S"} for i,(chi,op,m,d) in enumerate((c,o,m,d) for c,o,_,v in TRACCE for m,d in v)]}
+corpo=testata('Stolen Voices','Il disco del Duo Chiman, in uscita a gennaio 2027 per Da Vinci Classics.','stolen-voices','stolen-voices-v','Il disco «Stolen Voices» in piedi su un tavolo di lacca nera: la copertina con la cassaforte e il CD con i riflessi d’arcobaleno','62% 16%','50% 50%','100%','disco')+f'''
+<section class="fascia"><div class="largo due">
+  <p class="grandi sale">Due voci <em>rubate</em> al violino e al flauto, restituite dal saxofono.</p>
+  <div class="testo sale"><p>La Sonata in La maggiore di César Franck, nata per il violino, passa al sax contralto. La Sonata in Re maggiore op. 94 di Sergej Prokofiev, nata per il flauto, passa al sax soprano. Le trascrizioni sono del duo.</p><p>In copertina, una piccola cassaforte custodisce i due strumenti derubati.</p></div>
+</div></section>
+<section class="fascia vino brani"><div class="largo"><h2 class="sale">I brani</h2><div class="lati">{brani()}</div><p class="nota sale">Durata totale: {mm(sum(sec(d) for *_,v in TRACCE for _,d in v))}</p></div></section>
+<section class="fascia"><div class="largo due">
+  <figure class="fianco sale"><img src="img/stolen-voices-copertina.webp" alt="La copertina di «Stolen Voices»: Marco apre una piccola cassaforte, Camilla lo guarda con il sax soprano in mano" {mis('stolen-voices-copertina')} loading="lazy"></figure>
+  <div><h2 class="sale">Il disco è fatto così</h2><dl class="crediti sale">{''.join(f'<div><dt>{a}</dt><dd>{html.escape(b,False)}</dd></div>' for a,b in CREDITI)}</dl>
+  <div class="reti"><a class="tasto pieno" href="progetti">Il programma dal vivo</a><a class="tasto" href="media">Guarda e ascolta</a></div></div>
+</div></section>
+{INVITO}
+'''
+pagina('disco','Stolen Voices, il disco | Duo Chiman','Stolen Voices: le sonate di Franck e Prokofiev nella versione del Duo Chiman per saxofono e pianoforte. Da gennaio 2027 per Da Vinci Classics.',corpo,[ALBUM],foto=('stolen-voices','stolen-voices-v'))
+
+# ---------------------------------------------------------------- per chi organizza
+STAMPA=[('fronte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte, Camilla lo guarda con il sax soprano in mano','Vincenzo Tasco'),('nero','D_INTERNO_NERO_2','Camilla e Marco schiena contro schiena, il sax contralto in primo piano','Vincenzo Tasco'),('blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto','Vincenzo Tasco'),('sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei','Vincenzo Tasco'),('studio','N_189','Il duo in studio, pianoforte a coda e sax','Nico Pappalettera'),('contralto','N_195','Marco al sax contralto','Nico Pappalettera')]
+def peso(n): return f'{(D/f"foto/{n}").stat().st_size/1048576:.1f} MB'.replace('.',',')
+BREVE_BIO='Il Duo Chiman è formato dal saxofonista Marco Mancini e dalla pianista Camilla Chiga. Nato al Conservatorio «Niccolò Piccinni» di Bari, porta sul saxofono grandi pagine scritte per altri strumenti e le affianca al repertorio originale. Nel 2026 ha vinto due Primi Premi Assoluti di musica da camera, a Magliano Sabina e a Castellana Grotte. Ha suonato per la Camerata Musicale Barese, la Camerata Musicale Salentina e l’Associazione Mozart Italia di Lecce. «Stolen Voices», il suo disco con le sonate di Franck e Prokofiev, esce a gennaio 2027 per Da Vinci Classics.'
+corpo=f'''
+<section class="fascia arnesi"><div class="largo">
+  <div class="capo sale"><h1>Per chi organizza</h1><p>Biografie, programmi e fotografie del duo, pronti da copiare e da scaricare.</p></div>
+  <div class="voce sale"><h2>Biografia breve</h2><div id="bio-breve"><p>{BREVE_BIO}</p><button class="tasto copia" data-copia="bio-breve" data-fatto="Copiata">Copia il testo</button></div></div>
+  <div class="voce sale"><h2>Biografia completa</h2><div><details><summary>Apri il testo</summary><div id="bio-lunga">{BIO}</div><button class="tasto copia" data-copia="bio-lunga" data-fatto="Copiata">Copia il testo</button></details></div></div>
+  <div class="voce sale"><h2>Programmi</h2><div class="programmi">
+    <div><h3>Metamorfosi Sonore</h3><ul><li><b>César Franck</b><span>Sonata in La maggiore, versione per sax contralto e pianoforte</span><i>29 minuti</i></li><li><b>Sergej Prokofiev</b><span>Sonata in Re maggiore op. 94, versione per sax soprano e pianoforte</span><i>24 minuti</i></li></ul></div>
+    <div><h3>Reflects Français, dal Sogno alla Danza</h3><ul><li><b>Vincent David</b><span>Nuée ardente, per sax contralto e pianoforte</span></li><li><b>Wijnand van Klaveren</b><span>Sonata à la manière de Francis Poulenc, per sax contralto e pianoforte</span></li><li><b>Darius Milhaud</b><span>Le Bœuf sur le toit, trascrizione per saxofono e pianoforte</span></li></ul></div>
+  </div></div>
+  <div class="voce sale"><h2>Fotografie</h2><div><p>Si possono usare per locandine, programmi di sala e stampa, citando il fotografo.</p><div class="scarichi">{''.join(f'<a href="foto/duo-chiman-{n}.jpg" download><img src="img/stampa-{n}.webp" alt="{a}" {mis("stampa-"+n)} loading="lazy"><span>Foto di {c}<small>JPG, {peso("duo-chiman-"+n+".jpg")}</small></span></a>' for n,_,a,c in STAMPA)}</div></div></div>
+</div></section>
+{INVITO}
+'''
+pagina('organizzatori','Per chi organizza concerti | Duo Chiman','Materiali del Duo Chiman per stagioni e festival: biografia breve e completa, programmi con le durate, fotografie da scaricare.',corpo)
+
 # ---------------------------------------------------------------- media
 from immagini import GALLERIA
 SOLE=("g-lecce-4",)   # verticale senza compagna: sul telefono prende tutta la larghezza
@@ -262,7 +354,7 @@ corpo=testata('Media','','sguardo','sguardo-v','Camilla e Marco guardano verso c
   <div class="video">
     <div class="sale intera"><button class="lettore disteso" data-yt="ef6lK4NBQ4M" aria-label="Guarda il video: Takashi Yoshimatsu, Fuzzy Bird Sonata"><i><img src="img/video-fuzzy.webp" alt="" {mis('video-fuzzy')} loading="lazy"></i></button><h3>Fuzzy Bird Sonata</h3><p>Takashi Yoshimatsu, per sax contralto e pianoforte. La sonata intera, quattordici minuti.</p></div>
     <div class="sale">{lett('kdwel25pLCs','video-franck','Guarda il video: Sonata di César Franck, estratto del III movimento',False)}<h3>César Franck</h3><p>Sonata in La maggiore, estratto del III movimento, trascritta per sax contralto e pianoforte.</p></div>
-    <div class="sale">{lett('X6i5SNoBMAY','video-prokofiev','Guarda il video: Sonata n. 2 di Sergej Prokofiev, estratto del IV movimento',False)}<h3>Sergej Prokofiev</h3><p>Sonata n. 2 in Re maggiore, estratto del IV movimento, trascritta per sax soprano e pianoforte.</p></div>
+    <div class="sale">{lett('X6i5SNoBMAY','video-prokofiev','Guarda il video: Sonata op. 94 di Sergej Prokofiev, estratto del IV movimento',False)}<h3>Sergej Prokofiev</h3><p>Sonata in Re maggiore op. 94, estratto del IV movimento, trascritta per sax soprano e pianoforte.</p></div>
   </div>
   <div class="reti"><a class="tasto pieno" href="https://www.youtube.com/@duochiman">Il nostro canale YouTube</a><a class="tasto" href="https://www.instagram.com/duochiman">I Reel su Instagram</a></div>
 </div></section>
@@ -318,7 +410,10 @@ rimanda('home','./'); rimanda('cookie-policy','privacy-policy')
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:start;gap:26px;padding:8vw;background:#090807;color:#f5efe4;font:18px/1.6 system-ui,sans-serif}h1{font:400 clamp(40px,7vw,96px)/1 Georgia,serif;margin:0}a{color:#dcb871}</style></head>
 <body><h1>Questa pagina non c’è</h1><p>Forse ha cambiato indirizzo. <a href="https://duochiman.com/">Vai al sito del Duo Chiman</a></p></body></html>
 ''',encoding='utf-8')
-(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-26</lastmod></url>\n' for p in ('','chi-siamo','progetti','concerti','media','contacts'))+'</urlset>\n',encoding='utf-8')
+(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-28</lastmod></url>\n' for p in ('','chi-siamo','progetti','disco','concerti','media','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
 for f in ('stile.css','sito.js','apertura.js'): shutil.copy(Q/f,D/f)
+(D/'nastro').mkdir(exist_ok=True)
+for f in (Q/'nastro').iterdir(): shutil.copy(f,D/'nastro'/f.name)
+if MANCA: print('DA TRADURRE:',*[f'{d}: {k}' for k,d in MANCA.items()],sep='\n  ')
 print('pagine:',sorted(p.name for p in D.glob('*.html')))

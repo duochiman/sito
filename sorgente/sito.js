@@ -18,6 +18,17 @@ const pr=$('prossimi');if(pr){const o=new Date(),oggi=new Date(o-o.getTimezoneOf
  if(c!==v[0]){tutti('[data-p]').forEach(e=>{e.hidden=!c;if(c)e.querySelectorAll('[data-v]').forEach(q=>q.textContent=c[q.dataset.v])});tutti('[data-futuri] li').forEach(l=>{if(!c||l.dataset.d<=c.d)l.remove()})}}
 // il Reel parte quando si vede e si ferma quando esce
 const reel=$('reel');if(reel)new IntersectionObserver(v=>v.forEach(e=>{if(e.isIntersecting&&!fermo)reel.play().catch(()=>{});else reel.pause()})).observe(reel);
+// la partitura nello spazio segue lo stesso istante del video nel telefono; con «Ascolta» comanda l'audio
+const sp=$('spartito');if(sp&&window.WebGL2RenderingContext){const base=(document.documentElement.dataset.radice||'')+'nastro/',b=$('suona'),testo=b.textContent,a=new Audio;a.preload='none';a.loop=true;a.src=base+'run-bird.mp3';let p=null,vista=false,chiesto=false,gira=0,prima=0,q=0,gx=0,gy=0,ux=0,uy=0;
+ const script=n=>new Promise((o,x)=>{const s=document.createElement('script');s.src=base+n+'?v='+sp.dataset.v;s.onload=o;s.onerror=x;document.head.append(s)}),figura=()=>new Promise((o,x)=>{const i=new Image;i.onload=()=>o(i);i.onerror=x;i.src=base+'nastro.webp'});
+ const passo=n=>{gira=0;const dt=Math.min(.05,(n-prima)/1000||.016);prima=n;const suona=!a.paused,m=suona?a.currentTime:reel&&!reel.paused?reel.currentTime:null;q+=dt;if(m!==null){const d=m-q;q=Math.abs(d)>.25?m:q+d*.12}if(q>=NASTRO.dur)q-=NASTRO.dur;
+  if(suona&&reel){const d=reel.currentTime-a.currentTime;if(reel.paused&&!fermo)reel.play().catch(()=>{});if(Math.abs(d)>.2&&Math.abs(d)<13.6)reel.currentTime=a.currentTime}
+  gx+=(ux-gx)*(1-Math.exp(-dt*4));gy+=(uy-gy)*(1-Math.exp(-dt*4));p.gx=gx;p.gy=gy;p.t=n/1000;p.disegna(q);if(vista)gira=requestAnimationFrame(passo)};
+ const fissa=()=>{p.t=2;p.disegna(6)},sveglia=()=>{if(!p)return;if(fermo&&a.paused)fissa();else if(vista&&!gira)gira=requestAnimationFrame(passo)};
+ new IntersectionObserver(v=>{if(!v[0].isIntersecting||chiesto)return;chiesto=true;Promise.all([figura(),script('partitura.js'),script('nastro.js')]).then(([i])=>{p=partitura(sp,NASTRO,i);if(!p)return;p.posto=r=>r<1.02?[.02,-.10,2.95]:[.56,-.36-.10*Math.max(0,Math.min(1,(900-innerHeight)/250)),2.18];sp.classList.add('su');sveglia()}).catch(()=>{})},{rootMargin:'80% 0px'}).observe(sp);
+ new IntersectionObserver(v=>{vista=v[0].isIntersecting;if(!vista&&!a.paused){a.pause();b.textContent=testo}sveglia()}).observe(sp);addEventListener('resize',()=>fermo&&p&&fissa());
+ sp.parentElement.addEventListener('pointermove',e=>{const r=sp.getBoundingClientRect();ux=(e.clientX-r.left)/r.width-.5;uy=(e.clientY-r.top)/r.height-.5});
+ b.onclick=async()=>{if(a.paused){a.currentTime=reel&&!reel.paused?reel.currentTime%14:0;try{await a.play();b.textContent=b.dataset.ferma;sveglia()}catch(e){location.href='https://www.instagram.com/reel/DhTD3UbIlE-/'}}else{a.pause();b.textContent=testo}}}
 // la schermata dell'app si alza scorrendo
 const schermo=$('schermo');if(schermo){const alza=()=>{const r=schermo.getBoundingClientRect();schermo.style.setProperty('--giu',Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.75))).toFixed(3))};addEventListener('scroll',alza,{passive:true});alza()}
 // i video di YouTube si caricano solo quando si aprono
@@ -34,7 +45,9 @@ const luce=$('luce');if(luce){const foto=[...tutti('.muro a')],posto=luce.firstE
  luce.addEventListener('touchend',e=>{if(x0===null||luce.hasAttribute('data-solo'))return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>45)mostra(n+(d<0?1:-1))});
  luce.addEventListener('close',()=>posto.innerHTML='')}
 // sul telefono ogni gruppo di foto si apre per intero con un tocco
-tutti('.muro').forEach(m=>{const resto=[...m.querySelectorAll('.fila')].slice(2).reduce((s,f)=>s+f.children.length,0);if(!resto)return;const b=document.createElement('button');b.className='tasto piu';b.textContent=`Altre ${resto} foto`;b.onclick=()=>m.classList.add('tutto');m.append(b)});
+tutti('.muro').forEach(m=>{const resto=[...m.querySelectorAll('.fila')].slice(2).reduce((s,f)=>s+f.children.length,0);if(!resto)return;const b=document.createElement('button');b.className='tasto piu';b.textContent=document.documentElement.lang==='en'?`${resto} more photos`:`Altre ${resto} foto`;b.onclick=()=>m.classList.add('tutto');m.append(b)});
+// i testi per chi organizza si copiano con un tocco
+tutti('.copia').forEach(b=>b.addEventListener('click',async()=>{const t=[...$(b.dataset.copia).querySelectorAll('p')].map(p=>p.textContent.trim()).join('\n\n'),prima=b.textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent=b.dataset.fatto;setTimeout(()=>b.textContent=prima,1800)}));
 // Nuée ardente: il riquadro si apre con lo scorrimento; dentro salgono braci, solo mentre si vede
 const nuee=$('nuee-ardente');if(nuee){const palco=nuee.firstElementChild,b=nuee.querySelector('.avvia');
  if(b)b.onclick=()=>{palco.classList.add('aperto');palco.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0" title="${b.getAttribute('aria-label')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`)};

@@ -160,7 +160,7 @@ const disegna=t=>{
 const costo=()=>{const px=new Uint8Array(4),fine=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);disegna(2);fine();disegna(3.3);fine();const a=performance.now();for(let i=0;i<4;i++)disegna(2+i*.4);fine();return(performance.now()-a)/4};
 const giro=n=>{if(!vista||!pronto)return;requestAnimationFrame(giro);const t=(n-t0)/1000;
  if(t>FINE+.4&&(pari^=1))return;disegna(Math.max(0,t))};
-Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addEventListener('load',()=>o(foto));foto.addEventListener('error',n)}),...['rilievo-disco','cassa','cassa-luce','porta'].map(n=>carica(`img/${n}.webp`))]).then(([a,b,d,e,f])=>{
+Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addEventListener('load',()=>o(foto));foto.addEventListener('error',n)}),...['rilievo-disco','cassa','cassa-luce','porta'].map(n=>carica(`${document.documentElement.dataset.radice||''}img/${n}.webp`))]).then(([a,b,d,e,f])=>{
  for(const q of Q)if(!g.getProgramParameter(q.p,g.LINK_STATUS)){console.error(g.getShaderInfoLog(q.a),g.getShaderInfoLog(q.b),g.getProgramInfoLog(q.p));throw 0}
  g.pixelStorei(g.UNPACK_ALIGNMENT,1);if(!eroe.classList.contains('attesa')){c.remove();return}
  [a,b,d,e,f].forEach((i,n)=>tela(n,i,n===4));tela(5,vernice(),true,g.RGBA);tela(6,note());
