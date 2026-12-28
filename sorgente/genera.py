@@ -3,7 +3,7 @@
 #   --online toglie il divieto ai motori di ricerca; --html mette .html nei collegamenti (per l'anteprima fuori da GitHub)
 import sys,re,json,shutil,pathlib,html
 D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; HTML='--html' in sys.argv; TUTTE='--tutte' in sys.argv; Q=pathlib.Path(__file__).parent
-SCENE={'campana'}|({'pianoforte','metamorfosi','nube','disco'} if TUTTE else set())   # le scene accese: quando Marco dice sì a una scena, il suo nome passa nel primo gruppo
+SCENE={'pianoforte','campana'}|({'pianoforte','metamorfosi','nube','disco'} if TUTTE else set())   # le scene accese: quando Marco dice sì a una scena, il suo nome passa nel primo gruppo
 SITO='https://duochiman.com'
 NO='' if ONLINE and not TUTTE else '<!-- da togliere il giorno in cui il sito va su duochiman.com -->\n<meta name="robots" content="noindex">\n'
 VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('disco','Il disco'),('concerti','Concerti'),('media','Media'),('./#app','L’app'),('contacts','Contatti')]
@@ -113,10 +113,10 @@ def testata(titolo,testo,img,tel,alt,f='50% 40%',m='50% 30%',larga='74%',classe=
     return f'<header class="testata{" "+classe if classe else ""}" style="--l:{larga}">'+quadro(img,tel,alt,f'fetchpriority="high" style="--f:{f};--m:{m}"')+f'<div class="largo"><h1>{titolo}</h1>{testo if testo.startswith("<") or not testo else "<p>"+testo+"</p>"}</div></header>'
 
 # scene calcolate prima: una cartella di fotogrammi numerati; finché una scena è in prova i suoi fotogrammi stanno in prove-3d
-def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False):
+def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,salto=1):   # salto=2: i dispari sono ricavati dai vicini, da fermi si mostrano solo i pari
     from PIL import Image
     c=f'film/{n}' if (Q/'film'/n).is_dir() else f'prove-3d/{n}'; b=(Q if c[0]=='f' else D)/c; N=len(list(b.glob('[0-9]*.webp'))); posa=posa if posa>=0 else N-1; w,h=Image.open(b/f'{posa:03d}.webp').size; v=b.parent/(b.name+'-v'); tel=f' data-tel="{c}-v" data-ntel="{len(list(v.glob("[0-9]*.webp")))}"' if v.is_dir() and not mano else ''
-    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""} aria-hidden="true"></canvas></div></section>\n'
+    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{f' data-salto="{salto}"' if salto>1 else ""} aria-hidden="true"></canvas></div></section>\n'
 
 # ---------------------------------------------------------------- concerti
 CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monteroni di Lecce','IX stagione concertistica «Opera Prima», organizzata dall’omonima associazione musicale di Arnesano.'),
@@ -214,7 +214,7 @@ corpo=f'''
   <p>Due artisti che fanno dell’intensità e della profondità i propri alberi maestri, in cerca di una vibrante intesa con il pubblico. Hanno inciso per Da Vinci Classics, Digressione Music e Moto Armonico Records.</p>
   <a class="tasto altro" href="chi-siamo">Conosci il duo</a></div>
 </div></section>
-{film('pianoforte','Dentro un pianoforte a coda: il nome Duo Chiman in oro lucido sul telaio, fra le corde e il feltro rosso',-1,giro='320vh',vede='.72') if 'pianoforte' in SCENE else ''}<section class="scorre" aria-label="Dove hanno suonato e concorsi vinti">{scorri(['Camerata Musicale Barese','Camerata Musicale Salentina','Museo Castromediano di Lecce','Festival del Capo di Leuca','Palazzo Baronale di Torchiara','Teatro Petruzzelli di Bari','Accademia Filarmonica di Roma','Società Umanitaria di Milano','Istituto Francese di Napoli','Teatro Van Westerhout','Istituto Pontificio di Musica Sacra','Festival San Giacomo di Bologna','Accademia Musicale Pescarese'])}{scorri(['Musica da Camera di Magliano Sabina','Don Vincenzo Vitti di Castellana Grotte','Osimo Piano Hours Festival','Città di Spoleto','Ferruccio Busoni di Fucecchio','Premio Nazionale delle Arti','G. Rospigliosi di Lamporecchio','Luigi Nono di Venaria Reale','Curci di Barletta','Premio Niccolò Piccinni di Bari','A. Zinetti di Sanguinetto','A.M.A. Calabria','Rovere d’Oro'])}</section>
+{film('pianoforte','Dentro un pianoforte a coda: il nome Duo Chiman in oro lucido sul telaio, fra le corde e il feltro rosso',-1,giro='320vh',vede='.72',salto=2) if 'pianoforte' in SCENE else ''}<section class="scorre" aria-label="Dove hanno suonato e concorsi vinti">{scorri(['Camerata Musicale Barese','Camerata Musicale Salentina','Museo Castromediano di Lecce','Festival del Capo di Leuca','Palazzo Baronale di Torchiara','Teatro Petruzzelli di Bari','Accademia Filarmonica di Roma','Società Umanitaria di Milano','Istituto Francese di Napoli','Teatro Van Westerhout','Istituto Pontificio di Musica Sacra','Festival San Giacomo di Bologna','Accademia Musicale Pescarese'])}{scorri(['Musica da Camera di Magliano Sabina','Don Vincenzo Vitti di Castellana Grotte','Osimo Piano Hours Festival','Città di Spoleto','Ferruccio Busoni di Fucecchio','Premio Nazionale delle Arti','G. Rospigliosi di Lamporecchio','Luigi Nono di Venaria Reale','Curci di Barletta','Premio Niccolò Piccinni di Bari','A. Zinetti di Sanguinetto','A.M.A. Calabria','Rovere d’Oro'])}</section>
 <section class="progetti" id="progetti"><div class="largo">
   <h2 class="sale">Due programmi da concerto</h2>
   <div class="carte">

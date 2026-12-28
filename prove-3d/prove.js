@@ -21,7 +21,7 @@ const filmato=(cv,nomi,cop=[.5,.5],vede=0)=>{ // vede: quota della larghezza che
     const f=x*(nomi.length-1);if(Math.abs(f-ult)<.004||!n)return;ult=f;const i=Math.floor(f),a=vicino(i),b=im[i+1]?i+1:-1;if(a<0)return;metti(im[a],1);if(b>=0&&a===i&&f-i>.01)metti(im[b],f-i)}};
 const nomi=(d,n)=>Array.from({length:n},(_,i)=>`${d}/${String(i).padStart(3,'0')}.webp`);
 // un film che segue lo scorrimento
-const film=(id,cv,cartella,cop,vede)=>scena(id,s=>{const c=$(cv),tel=innerWidth<761&&innerHeight>innerWidth&&+c.dataset.nv,n=tel||+c.dataset.n;if(tel)c.classList.add('pieno');const f=filmato(c,nomi(tel?cartella+'-v':cartella,n),cop,innerWidth<761?0:vede);let x=0;return dt=>{const v=quanto(s),w=Math.abs(v-x)<.56/Math.max(1,n-1)?Math.round(v*(n-1))/Math.max(1,n-1):v;x+=(w-x)*(1-Math.exp(-dt*9));f(fermo?v:x)}});
+const film=(id,cv,cartella,cop,vede)=>scena(id,s=>{const c=$(cv),tel=innerWidth<761&&innerHeight>innerWidth&&+c.dataset.nv,n=tel||+c.dataset.n;if(tel)c.classList.add('pieno');const f=filmato(c,nomi(tel?cartella+'-v':cartella,n),cop,innerWidth<761?0:vede);let x=0;return dt=>{const v=quanto(s),k=tel?1:+(c.dataset.salto||1),w=Math.abs(v-x)<.56*k/Math.max(1,n-1)?Math.min(1,Math.round(v*(n-1)/k)*k/Math.max(1,n-1)):v;x+=(w-x)*(1-Math.exp(-dt*9));f(fermo?v:x)}});
 
 film('s1','c1','piano',[.5,.5],.87);
 film('s3','c3','metamorfosi',[.5,.5],0);
