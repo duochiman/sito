@@ -64,8 +64,8 @@ ro=bpy.data.materials.new('dati'); ro.use_nodes=True; t=ro.node_tree; t.nodes.cl
 spec=mat('specchio',(.86,.85,.83),1,.06,coat=1,coatr=.02)[0]
 pc,tt,bb=mat('policarbonato',(.95,.96,.97),0,.03); bb.inputs['Transmission Weight'].default_value=1; bb.inputs['IOR'].default_value=1.49
 g=.060
-rivol([(2.50,-g),(5.86,-g)],ro,'solchi',512,cdp); rivol([(2.18,-g-.0002),(2.50,-g-.0002)],spec,'banda',512,cdp); rivol([(5.86,g),(2.18,g)],nero,'retrocd',256,cdp)
-rivol([(5.86,-g),(5.96,-g),(5.988,-g*.7),(6.0,0),(5.988,g*.7),(5.96,g),(5.86,g)],pc,'orlo',512,cdp)
+rivol([(2.50,-g),(5.93,-g)],ro,'solchi',720,cdp); rivol([(2.18,-g-.0002),(2.50,-g-.0002)],spec,'banda',512,cdp); rivol([(5.93,g),(2.18,g)],nero,'retrocd',360,cdp)
+orl=mat('orlo',(.62,.62,.64),.35,.30,coat=.6,coatr=.15)[0]; rivol([(5.93,-g),(5.97,-g),(5.99,-g*.7),(6.0,0),(5.99,g*.7),(5.97,g),(5.93,g)],orl,'orlo',720,cdp)
 rivol([(2.18,-g),(1.80,-g),(1.77,-g-.018),(1.73,-g-.018),(1.70,-g),(.78,-g),(.75,-g+.03),(.75,g-.03),(.78,g),(2.18,g)],pc,'mozzo',384,cdp)
 # scritta minuta incisa nella banda a specchio, come i codici dei dischi veri
 ct=bpy.data.curves.new('mt','CURVE'); ct.dimensions='3D'; sp=ct.splines.new('NURBS'); 
@@ -106,13 +106,15 @@ s.cycles.shading_system=True
 for f in quali:
     x=f/max(1,N-1); e=liscio(0,1,x)
     # il CD esce e gira appena
-    fuori=mis((4.6,),(6.7,),liscio(.0,.85,x))[0]; cdp.location=(fuori*S,0,(6.02+.38)*S); cdp.rotation_euler=(math.radians(-90),math.radians(-26*e),0); bpy.context.view_layer.update()
+    fuori=mis((.0,),(6.7,),liscio(.26,.94,x))[0]; cdp.location=(fuori*S,0,(6.02+.38)*S); cdp.rotation_euler=(math.radians(-90),math.radians(-70*liscio(.26,1,x)),0); bpy.context.view_layer.update()
     Mc=cdp.matrix_world; ce=Mc.translation; asse=(Mc.to_3x3()@V((0,0,-1))).normalized(); sc.inputs['Centro'].default_value=ce; sc.inputs['Asse'].default_value=asse
-    p=mis((17.5,-15.5,8.6),(-3.4,-50,8.6),liscio(0,1,x)**1.1); mi=mis((8.9,0,7.2),(3.0,0,5.55),liscio(.0,.85,x)); fu=mis((10.6,-.05,7.6),(-.6,-.15,9.),liscio(.22,.72,x))
-    cam.data.lens=mis((46,),(62,),e)[0]; cam.data.dof.aperture_fstop=mis((4.0,),(3.6,),e)[0]; punta(cam,p,mi,fu,.10*(1-e))
+    p=mis((-12.6,-12.4,12.4),(-3.4,-50,8.6),liscio(0,.98,x)**1.15); mi=mis((-2.7,-.15,9.55),(3.0,0,5.55),liscio(.02,.92,x)); fu=mis((-3.6,-.25,9.9),(-.6,-.15,9.),liscio(.10,.60,x))
+    cam.data.lens=mis((52,),(62,),e)[0]; cam.data.dof.aperture_fstop=mis((4.6,),(3.6,),e)[0]; punta(cam,p,mi,fu,-.06*(1-e))
+    if os.environ.get('VERT'): p=mis((-9.5,-14.5,11.8),(-3.0,-54,9.0),liscio(0,.98,x)**1.15); mi=mis((-2.7,-.15,9.0),(3.1,0,6.0),liscio(.02,.92,x)); fu=mis((-3.2,-.2,9.9),(-.6,-.15,8.),liscio(.10,.60,x)); punta(cam,p,mi,fu,-.05*(1-e)); cam.data.lens=mis((46,),(62,),e)[0]
     if os.environ.get('POSA')=='testa': p,mi,fu=(-9.5,-56,8.4),(-4.6,0,6.1),(-.6,-.15,8.); punta(cam,p,mi,fu); cam.data.lens=57
     if os.environ.get('POSA')=='alta': p,mi,fu=(-3.0,-54,9.0),(3.1,0,6.0),(-.6,-.15,8.); punta(cam,p,mi,fu); cam.data.lens=62
-    pp=mis((-34,-52,20),(39,-52,26),liscio(.25,1,x)); PAN.location=V(pp)*S; PAN.rotation_euler=(V((0,0,7))-V(pp)).to_track_quat('Z','Y').to_euler()
-    L1.location=V(mis((-6,-52,46),(-34,-44,40),e))*S; L1.rotation_euler=(V((0,0,7))*S-L1.location).to_track_quat('-Z','Y').to_euler()
+    pp=mis((64,-12,14),(39,-52,26),liscio(-.12,.85,x)); PAN.location=V(pp)*S; PAN.rotation_euler=(V((0,0,7))-V(pp)).to_track_quat('Z','Y').to_euler()
+    L1.location=V(mis((14,-46,44),(-34,-44,40),e))*S; L1.rotation_euler=(V((0,0,7))*S-L1.location).to_track_quat('-Z','Y').to_euler()
+    L1.data.energy=6.2-2.6*e
     t0=time.time(); resa(w,h,c,dest%f); s.cycles.max_bounces=6; s.cycles.transmission_bounces=5; s.cycles.denoising_quality='BALANCED' if 'POSA' not in os.environ else 'HIGH'; s.cycles.glossy_bounces=4; s.cycles.adaptive_threshold=float(os.environ.get('SOGLIA','.03')); s.cycles.blur_glossy=.2; s.cycles.sample_clamp_indirect=8
     bpy.ops.render.render(write_still=True); print('TEMPO',f,round(time.time()-t0,1),flush=True)

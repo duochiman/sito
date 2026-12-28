@@ -1,5 +1,5 @@
 # «Dentro il pianoforte», seconda versione: rame avvolto davvero intorno all'acciaio, telaio in vernice metallizzata, nome lucidato con il profilo nero, feltro rosso.
-import sys,time,os; sys.path.insert(0,'/home/claude/cinema'); from pianoforte import *
+import sys,time,os,json; sys.path.insert(0,'/home/claude/cinema'); from pianoforte import *
 import numpy as np
 w,h,c,dest,N=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],int(sys.argv[5]); quali=[int(x) for x in sys.argv[6].split(',')] if len(sys.argv)>6 else range(N)
 liscio=lambda a,b,x:(lambda t:t*t*(3-2*t))(max(0,min(1,(x-a)/(b-a)))); dolce=lambda a,b,x:(lambda t:t*t*t*(t*(t*6-15)+10))(max(0,min(1,(x-a)/(b-a)))); mis=lambda a,b,t:tuple(p+(q-p)*t for p,q in zip(a,b))
@@ -51,10 +51,14 @@ ch=luce('chiave',(-60,74,40),(0,2,0),(56,7),2.3,(1,.79,.52)); luce('lama',(46,58
 cam=camera((-30,-20,6),(0,0,0),50,(0,0,0),4)
 sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=1.0; sc.render.motion_blur_position='CENTER'; sc.frame_start=0; sc.frame_end=N
 mira=lambda o,m: setattr(o,'rotation_euler',(V(m)*S-o.location).to_track_quat('-Z','Y').to_euler())
+VERTI=dict(p0=(-29,-18,6),m0=(-10,-13.6,1.2),f0=(-16,-15,1.6),l0=56,r0=0,p1=(-6,-34,33),m1=(0,-1.5,.2),p2=(-3.4,-36,36),m2=(0,-1.2,.2),f1=(-.4,2,.3),l1=38.5,r1=.03)
 for f in quali:
     x=f/(N-1); sc.frame_set(f); e=dolce(0,.80,x); g=dolce(.55,1,x)
     p=mis(mis((-22.5,-21.3,5.2),(-12.4,-21.6,13.0),e),(-7.2,-22.6,16.4),g); m=mis(mis((-10.6,-12.2,1.4),(-1.2,2.2,.3),liscio(.04,.70,x)),(-.1,1.7,.2),g); fu=mis((-14.0,-15.2,1.6),(-.6,2.0,.3),liscio(.18,.60,x))
     cam.data.lens=mis((50,),(40.5,),e)[0]-1.5*g; cam.data.dof.aperture_fstop=mis((5.6,),(3.4,),e)[0]+.8*g; punta(cam,p,m,fu,-.03+.02*e+.012*g)
+    if os.environ.get('VERT'):   # verticale per i telefoni: le corde salgono verso chi legge, poi il nome a tutta larghezza
+        K=json.loads(os.environ['VERT']) if os.environ['VERT'][0]=='{' else VERTI
+        p=mis(mis(K['p0'],K['p1'],e),K['p2'],g); m=mis(mis(K['m0'],K['m1'],liscio(.04,.70,x)),K['m2'],g); fu=mis(K['f0'],K['f1'],liscio(.18,.60,x)); cam.data.lens=mis((K['l0'],),(K['l1'],),e)[0]; cam.data.dof.aperture_fstop=mis((5.0,),(3.6,),e)[0]+.8*g; punta(cam,p,m,fu,mis((K['r0'],),(K['r1'],),e)[0])
     ch.location=V((-104+72*liscio(.10,1,x),74,40))*S; mira(ch,(0,2,0)); nm.location=V((-34+58*liscio(.52,1,x),60,48))*S; mira(nm,(-14+27*liscio(.52,1,x),2,0)); nm.data.energy=1.5*liscio(.46,.66,x); lc.data.energy=3.6-1.3*e
     for o,j in VIBRA:
         a=max(0,1-(x-.05-.10*j)/.58)**2 if x>.05+.10*j else 0; kb=o.data.shape_keys.key_blocks['v']

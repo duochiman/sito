@@ -1,3 +1,4 @@
+import json
 # «Metamorfosi»: il suono delle corde diventa un'onda d'oro sul legno; l'oro si stacca in foglie e lascia la campana del sax.
 import sys,time,os,math; sys.path.insert(0,'/home/claude/cinema/meta'); from violino import *; import saxo
 from mathutils import Matrix
@@ -114,6 +115,7 @@ qG=lambda t: -.30+1.75*dolce(.05,.46,t); qD=lambda t: -.32+1.62*(lambda u: u*u*(
 if COSA=='tutto':
     tt=np.linspace(0,1,2001); qq=np.array([qD(x) for x in tt]); FO.traccia(np.interp(FO.q,qq,tt,left=.36,right=2)*T_,T_)
 if __name__=='__main__':
+    VERTI=dict(p0=(8.6,6.6,13.5),p1=(9.5,10.5,31.),p2=(-3.6,30.5,27.6),m0=(.9,16.4,3.6),m1=(2.6,16.2,1.5),m2=(3.2,17.6,-3.2),l=(40,40,43),r=(.10,-.03))
     for f in quali:
         x=f/(N-1)
         for k,fn in (('G',qG),('D',qD),('S',qS)):
@@ -129,6 +131,9 @@ if __name__=='__main__':
         e1=dolce(.0,.50,x); e2=dolce(.34,1.0,x)
         p=mis(mis((8.6,6.6,13.5),(9.5,10.5,31.),e1),(-3.6,30.5,27.6),e2); m=mis(mis((.9,16.4,3.6),(2.6,16.2,1.5),e1),(3.2,17.6,-3.2),e2); fu=mis(mis((1.4,15.6,4.4),(3.0,16.6,1.7),e1),(4.2,16.9,.9),e2); le=mis(mis((50,),(50,),e1),(54,),e2)[0]
         cam.data.lens=le; cam.data.dof.aperture_fstop=mis(mis((3.6,),(4.,),e1),(4.2,),e2)[0]; punta(cam,Wd(p),Wd(m),Wd(fu),mis((.10,),(-.03,),e2)[0])
+        if os.environ.get('VERT'):
+            K=json.loads(os.environ['VERT']) if os.environ['VERT'][0]=='{' else VERTI
+            p=mis(mis(K['p0'],K['p1'],e1),K['p2'],e2); m=mis(mis(K['m0'],K['m1'],e1),K['m2'],e2); cam.data.lens=mis(mis((K['l'][0],),(K['l'][1],),e1),(K['l'][2],),e2)[0]; punta(cam,Wd(p),Wd(m),Wd(fu),mis((K['r'][0],),(K['r'][1],),e2)[0])
         vib=False
         if COSA!='sax':
             sc.frame_set(f)

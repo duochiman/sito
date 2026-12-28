@@ -31,14 +31,14 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 .quadro img{width:100%;height:100%;object-fit:cover}.quadro span{position:absolute;inset:0;display:grid;place-items:center}.quadro i{width:76px;height:76px;border-radius:50%;background:var(--oro);display:grid;place-items:center}.quadro i::after{content:"";border-left:20px solid #1b1408;border-block:12px solid transparent;margin-left:6px}
 .coda{padding:clamp(60px,12vh,120px) var(--lato);max-width:1280px;margin:auto}.coda h2{font-size:clamp(30px,4vw,54px)}.coda p{margin-top:16px;color:#dbd0bf}
 @media(min-width:761px){.tel{display:none}}
-@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1,#c6{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.dice{padding-top:90px}}
+@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1,#c6{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.dice{padding-top:90px}canvas.pieno{height:100%!important;top:0!important;aspect-ratio:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="testa"><h1>Prove 3D, secondo giro</h1><p>Le scene rifatte dopo i tuoi commenti. Scorri piano, tocca, ascolta. Poi scrivimi in chat che cosa ne pensi, numero per numero.</p></header>
 
-<section class="scena" id="s1" data-attesa="In calcolo: qui vedi ancora la versione di prima" style="height:360vh"><div class="fermo"><canvas id="c1" data-n="60" aria-label="Corde di rame di un pianoforte; poi il nome Duo Chiman, in oro lucido nel telaio"></canvas>
+<section class="scena" id="s1" data-attesa="In calcolo: qui vedi ancora la versione di prima" style="height:360vh"><div class="fermo"><canvas id="c1" data-n="60" data-nv="0" aria-label="Corde di rame di un pianoforte; poi il nome Duo Chiman, in oro lucido nel telaio"></canvas>
 <div class="dice"><div><b>1</b><h2>Dentro il pianoforte</h2><p>Il rame adesso è avvolto davvero intorno alle corde, il vostro nome è in oro lucido con il profilo nero e si legge bene.<small>Pagina iniziale, dopo la cassaforte.<span class="tel"> Sul telefono la versione definitiva sarà verticale e a tutto schermo.</span></small></p></div></div></div></section>
 
 <div class="aria"></div>
@@ -46,7 +46,7 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 <div class="dice"><div><b>2</b><h2>La campana</h2><p>Come prima: muovi il mouse o trascina il dito, e la luce gira sull’ottone.<small>Pagina Il Duo.</small></p></div></div></div></section>
 
 <div class="aria"></div>
-<section class="scena" id="s3" data-attesa="Anteprima: tre fotogrammi, il film completo è in calcolo" style="height:420vh"><div class="fermo"><canvas id="c3" data-n="3" aria-label="Un violino di legno verniciato diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto"></canvas>
+<section class="scena" id="s3" data-attesa="Anteprima: tre fotogrammi, il film completo è in calcolo" style="height:420vh"><div class="fermo"><canvas id="c3" data-n="3" data-nv="0" aria-label="Un violino di legno verniciato diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto"></canvas>
 <div class="dice"><div><b>3</b><h2>Metamorfosi</h2><p>Rifatta da zero. Il suono parte dalle corde come un’onda d’oro sul legno; poi l’oro si stacca in foglie e resta il sax.<small>In testa a Progetti.</small></p></div></div></div></section>
 
 <div class="aria"></div>
@@ -58,10 +58,10 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 <div class="dice"><div><b>5</b><h2>Nuée ardente</h2><p>Una nube nuova, da una simulazione vera di fumo e fuoco. Continua a scorrere: si squarcia e scopre il video.<small>Progetti. La foto è provvisoria: qui andrà il tuo video.</small></p></div></div></div></section>
 
 <div class="aria"></div>
-<section class="scena" id="s6" data-attesa="Anteprima: un fotogramma, il film completo è in calcolo" style="height:320vh"><div class="fermo"><canvas id="c6" data-n="1" aria-label="Il CD Stolen Voices con i riflessi d’arcobaleno, poi la copertina in piedi su un tavolo di lacca nera"></canvas>
+<section class="scena" id="s6" data-attesa="Anteprima: un fotogramma, il film completo è in calcolo" style="height:320vh"><div class="fermo"><canvas id="c6" data-n="1" data-nv="0" aria-label="Il CD Stolen Voices con i riflessi d’arcobaleno, poi la copertina in piedi su un tavolo di lacca nera"></canvas>
 <div class="dice"><div><b>6</b><h2>Stolen Voices</h2><p>La vostra copertina vera e un CD con i riflessi calcolati sui solchi. Scorri: dalla luce sul disco si arriva alla copertina.<small>In testa alla pagina del disco.</small></p></div></div></div></section>
 
 <footer class="coda"><h2>Dimmi com’è andata</h2><p>Bastano il numero e una parola: va bene, da ritoccare, no. Questa pagina è nascosta a Google e non è collegata al resto del sito.</p></footer>
-<script src="nastro.js?v=28142648"></script><script src="partitura.js?v=28142648"></script><script src="nube.js?v=28142648"></script><script src="prove.js?v=28142648"></script>
+<script src="nastro.js?v=28145052"></script><script src="partitura.js?v=28145052"></script><script src="nube.js?v=28145052"></script><script src="prove.js?v=28145052"></script>
 </body>
 </html>
