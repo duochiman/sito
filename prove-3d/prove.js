@@ -23,7 +23,7 @@ const nomi=(d,n)=>Array.from({length:n},(_,i)=>`${d}/${String(i).padStart(3,'0')
 // un film che segue lo scorrimento
 const film=(id,cv,cartella,cop,vede)=>scena(id,s=>{const c=$(cv),tel=innerWidth<761&&innerHeight>innerWidth&&+c.dataset.nv,n=tel||+c.dataset.n;if(tel)c.classList.add('pieno');const f=filmato(c,nomi(tel?cartella+'-v':cartella,n),cop,innerWidth<761?0:vede);let x=0;return dt=>{const v=quanto(s),k=tel?1:+(c.dataset.salto||1),w=Math.abs(v-x)<.56*k/Math.max(1,n-1)?Math.min(1,Math.round(v*(n-1)/k)*k/Math.max(1,n-1)):v;x+=(w-x)*(1-Math.exp(-dt*9));f(fermo?v:x)}});
 
-film('s1','c1','piano',[.5,.5],.87);
+film('s1','c1','piano',[.28,.5],.88);
 film('s3','c3','metamorfosi',[.5,.5],0);
 film('s6','c6','disco',[.5,.5],.84);
 
