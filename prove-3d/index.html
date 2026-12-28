@@ -32,7 +32,7 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 .quadro img{width:100%;height:100%;object-fit:cover}.quadro span{position:absolute;inset:0;display:grid;place-items:center}.quadro i{width:76px;height:76px;border-radius:50%;background:var(--oro);display:grid;place-items:center}.quadro i::after{content:"";border-left:20px solid #1b1408;border-block:12px solid transparent;margin-left:6px}
 .coda{padding:clamp(60px,12vh,120px) var(--lato);max-width:1280px;margin:auto}.coda h2{font-size:clamp(30px,4vw,54px)}.coda p{margin-top:16px;color:#dbd0bf}.coda a{color:var(--oro);text-underline-offset:4px}
 @media(min-width:761px){.tel{display:none}}
-@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1,#c6{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.dice{padding-top:90px}canvas.pieno{height:100%!important;top:0!important;aspect-ratio:auto!important}}
+@media(max-width:760px){.dice>div{grid-template-columns:auto minmax(0,1fr)}.dice p{grid-column:1/-1}.dice p{font-size:15px}.quadro{width:92vw;top:38%}#c1,#c6{height:auto!important;aspect-ratio:16/9;top:26%!important;bottom:auto!important}#c2{height:60%!important;bottom:auto!important;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.dice{padding-top:90px;background:linear-gradient(transparent,rgba(9,8,7,.80) 44%,rgba(9,8,7,.95))}canvas.pieno{height:100%!important;top:0!important;aspect-ratio:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -40,29 +40,29 @@ button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;b
 <header class="testa"><h1>Prove 3D, secondo giro</h1><p>Le scene rifatte dopo i tuoi commenti. Scorri piano, tocca, ascolta. Poi scrivimi in chat che cosa ne pensi, numero per numero.</p></header>
 
 <section class="scena" id="s1" data-attesa="In calcolo: qui vedi ancora la versione di prima" style="height:360vh"><div class="fermo"><canvas id="c1" data-n="60" data-nv="0" aria-label="Corde di rame di un pianoforte; poi il nome Duo Chiman, in oro lucido nel telaio"></canvas>
-<div class="dice"><div><b>1</b><h2>Dentro il pianoforte</h2><p>Il rame adesso è avvolto davvero intorno alle corde, il vostro nome è in oro lucido con il profilo nero e si legge bene.<small>Pagina iniziale, dopo la cassaforte.<span class="tel"> Sul telefono la versione definitiva sarà verticale e a tutto schermo.</span></small></p></div></div></div></section>
+<div class="dice"><div><b>1</b><h2>Dentro il pianoforte</h2><p>Il rame adesso è avvolto davvero intorno alle corde, il vostro nome è in oro lucido con il profilo nero e si legge bene.<small>È già nella pagina iniziale, dopo «Opere riflesse».</small></p></div></div></div></section>
 
 <div class="aria"></div>
 <section class="scena" id="s2"><div class="fermo"><canvas id="c2" data-n="24" aria-label="La campana di un sax dorato con il monogramma del duo inciso fra fiori e foglie"></canvas>
-<div class="dice"><div><b>2</b><h2>La campana</h2><p>Come prima: muovi il mouse o trascina il dito, e la luce gira sull’ottone.<small>Pagina Il Duo.</small></p></div></div></div></section>
+<div class="dice"><div><b>2</b><h2>La campana</h2><p>Come prima: muovi il mouse o trascina il dito, e la luce gira sull’ottone.<small>È già nella pagina Il Duo.</small></p></div></div></div></section>
 
 <div class="aria"></div>
-<section class="scena" id="s3" style="height:420vh"><div class="fermo"><canvas id="c3" data-n="88" data-nv="0" aria-label="Un violino di legno verniciato diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto"></canvas>
-<div class="dice"><div><b>3</b><h2>Metamorfosi</h2><p>Rifatta da zero. Il suono parte dalle corde come un’onda d’oro sul legno; poi l’oro si stacca in foglie e resta il sax.<small>In testa a Progetti.</small></p></div></div></div></section>
+<section class="scena" id="s3" style="height:420vh"><div class="fermo"><canvas id="c3" data-n="88" data-nv="45" aria-label="Un violino di legno verniciato diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto"></canvas>
+<div class="dice"><div><b>3</b><h2>Metamorfosi</h2><p>Rifatta da zero. Il suono parte dalle corde come un’onda d’oro sul legno; poi l’oro si stacca in foglie e resta il sax.<small>Per la pagina Progetti, subito dopo la foto.</small></p></div></div></div></section>
 
 <div class="aria"></div>
 <section class="scena" id="s4"><div class="fermo"><canvas id="c4" aria-label="La partitura di Run, bird scorre nello spazio e le note si accendono quando suonano"></canvas>
-<div class="dice"><div><b>4</b><h2>La partitura prende vita mentre si suona</h2><p>Senza scintille: le note si accendono e basta.<small>Sezione L’app.</small><button id="ascolta" type="button">Ascolta</button></p></div></div></div></section>
+<div class="dice"><div><b>4</b><h2>La partitura prende vita mentre si suona</h2><p>Senza scintille: le note si accendono e basta.<small>È già nella pagina iniziale.</small><button id="ascolta" type="button">Ascolta</button></p></div></div></div></section>
 
 <div class="aria"></div>
 <section class="scena" id="s5" style="height:300vh"><div class="fermo"><div class="quadro"><img src="../img/nube.webp" alt="Il duo in studio: qui partirà il video" loading="lazy"><span><i></i></span></div><canvas id="c5" aria-label="Una nube di cenere incandescente ribolle, poi si apre"></canvas>
-<div class="dice"><div><b>5</b><h2>Nuée ardente</h2><p>Una nube nuova, da una simulazione vera di fumo e fuoco. Continua a scorrere: si squarcia e scopre il video.<small>Progetti. La foto è provvisoria: qui andrà il tuo video.</small></p></div></div></div></section>
+<div class="dice"><div><b>5</b><h2>Nuée ardente</h2><p>Una nube nuova, da una simulazione vera di fumo e fuoco. Continua a scorrere: si squarcia e scopre il video.<small>Per la pagina Progetti. La foto è provvisoria: qui andrà il video.</small></p></div></div></div></section>
 
 <div class="aria"></div>
 <section class="scena" id="s6" style="height:320vh"><div class="fermo"><canvas id="c6" data-n="48" data-nv="0" aria-label="Il titolo Stolen Voices da vicino, poi la custodia in piedi su un tavolo di lacca nera e il CD che esce con i riflessi d’arcobaleno"></canvas>
-<div class="dice"><div><b>6</b><h2>Stolen Voices</h2><p>La vostra copertina vera e un CD con i riflessi calcolati sui solchi. Scorri: dal titolo in oro si arriva al disco.<small>In testa alla pagina del disco.</small></p></div></div></div></section>
+<div class="dice"><div><b>6</b><h2>Stolen Voices</h2><p>La vostra copertina vera e un CD con i riflessi calcolati sui solchi. Scorri: dal titolo in oro si arriva al disco.<small>Per la pagina Il disco, in alto.</small></p></div></div></div></section>
 
 <footer class="coda"><h2>Dimmi com’è andata</h2><p>Bastano il numero e una parola: va bene, da ritoccare, no. Questa pagina è nascosta a Google e non è collegata al resto del sito.</p><p><a href="../anteprima/">Guardale dentro le pagine del sito</a></p></footer>
-<script src="nastro.js?v=28164157"></script><script src="partitura.js?v=28164157"></script><script src="nube.js?v=28164157"></script><script src="prove.js?v=28164157"></script>
+<script src="nastro.js?v=28171254"></script><script src="partitura.js?v=28171254"></script><script src="nube.js?v=28171254"></script><script src="prove.js?v=28171254"></script>
 </body>
 </html>

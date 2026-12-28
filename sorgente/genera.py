@@ -3,7 +3,7 @@
 #   --online toglie il divieto ai motori di ricerca; --html mette .html nei collegamenti (per l'anteprima fuori da GitHub)
 import sys,re,json,shutil,pathlib,html
 D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; HTML='--html' in sys.argv; TUTTE='--tutte' in sys.argv; Q=pathlib.Path(__file__).parent
-SCENE={'campana'}|({'metamorfosi','nube','disco'} if TUTTE else set())   # le scene accese: quando Marco dice sì a una scena, il suo nome passa nel primo gruppo
+SCENE={'campana'}|({'pianoforte','metamorfosi','nube','disco'} if TUTTE else set())   # le scene accese: quando Marco dice sì a una scena, il suo nome passa nel primo gruppo
 SITO='https://duochiman.com'
 NO='' if ONLINE and not TUTTE else '<!-- da togliere il giorno in cui il sito va su duochiman.com -->\n<meta name="robots" content="noindex">\n'
 VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('disco','Il disco'),('concerti','Concerti'),('media','Media'),('./#app','L’app'),('contacts','Contatti')]
