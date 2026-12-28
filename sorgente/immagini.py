@@ -13,7 +13,7 @@ def salva(im,nome,lato_w=None,lato_h=None,q=82):
 # --- foto delle pagine: nome, foto, taglio (sinistra, alto, destra, basso), larghezza
 P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINITIVA',(.125,.03,.815,1),1000),
 ('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),('cassaforte-q','D_RETRO',(.085,.04,.535,.684),1000),
-('blu','D_INTERNO',(0,.045,1,.932),1000),
+('porta-oro','D_RETRO',(.075,.135,.545,.70),1240),('blu','D_INTERNO',(0,.045,1,.932),1000),
 ('nero','D_INTERNO_NERO_2',(0,0,1,1),1900),('nero-v','D_INTERNO_NERO',(0,.05,1,.883),900),
 ('sorriso','D_INTERNO_2',(0,.04,1,.90),1200),('sorriso-v','D_INTERNO_2',(.03,.115,1,.923),900),
 ('due-sax','D_INTERNO_SINGOLO_2',(0,0,1,1),1500),
@@ -22,7 +22,7 @@ P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINIT
 ('alto','L_09086',(.105,.045,.875,1),1300),
 ('applausi','L_09487',(.265,.12,.734,1),938),
 ('video-fuzzy','N_189',(.035,.055,.805,.7),1540),('nube','N_183',(0,.03,1,.873),1900),('nube-tel','N_183',(.02,.03,.775,1),1200),
-('sguardo','B_A_0889_Migliorata',(0,0,1,.92),1900),('sguardo-v','B_A_0889_Migliorata',(.175,.015,.845,.875),1000),
+('campana','B_Profilo_Facebook',(0,0,1,1),2200),('campana-v','B_Profilo_Facebook',(.055,0,.865,1),1100),
 ('marco','N_96',(.03,.025,.97,.808),900),('camilla','N_138',(0,.15,1,.983),900)]
 # --- colore: due foto portate vicino al nero caldo della pagina; volti e oro non cambiano
 def neutro(im,forza=.62):
@@ -37,12 +37,12 @@ def sala(im):
     yy,xx=np.mgrid[0:h,0:w].astype(np.float32); d=np.hypot((xx/w-.5)*1.02,(yy/h-.48)*1.06); v=1-.30*np.clip((d-.44)/.32,0,1)**1.5
     v*=1-.80*np.clip(1-yy/(h*.036),0,1)**.6*np.clip(1-(xx/w-.105)/.05,0,1)   # il bordo bianco in alto a sinistra
     return Image.fromarray((np.clip(f*v[...,None],0,1)*255+.5).astype(np.uint8))
-COLORE={'sguardo':neutro,'sguardo-v':neutro,'alto':sala}
+COLORE={'campana':neutro,'campana-v':neutro,'alto':sala}
 # --- galleria: per ogni fila (computer) nome, foto, descrizione. Sul telefono le verticali vanno a due a due: in ogni gruppo sono in numero pari
 S=pathlib.Path('/home/claude/sito/foto_sito')
 GALLERIA=[('Ritratti',[[('g-cassaforte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano'),('g-blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto'),('g-sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei')],
  [('g-nero','D_INTERNO_NERO_2','Camilla e Marco schiena contro schiena, il sax contralto in primo piano'),('g-due-sax','D_INTERNO_SINGOLO_2','Marco fra il sax soprano e il contralto')],
- [('g-campana','B_Profilo_Facebook','Camilla tende la campana del sax verso chi guarda, accanto a Marco'),('g-fogli','B_A_0855_Migliorata','Camilla e Marco lanciano i fogli di una partitura')]]),
+ [('g-sguardo','B_A_0889_Migliorata','Camilla e Marco guardano verso chi guarda, il sax soprano puntato in avanti'),('g-fogli','B_A_0855_Migliorata','Camilla e Marco lanciano i fogli di una partitura')]]),
 ('Dal vivo',[[('g-lecce-1','L_09179','Il duo suona davanti ai polittici del Museo Castromediano di Lecce'),('g-lecce-2','L_09403','Camilla al pianoforte e Marco al sax contralto, davanti a un polittico dorato')],
  [('g-lecce-4','L_09346','Il duo e il pubblico a semicerchio, visti dall’alto'),('g-lecce-5','L_09362','Il duo in concerto visto dalla balconata del museo'),('g-lecce-6','L_09212','Camilla al pianoforte davanti a un polittico')],
  [('g-lecce-3','L_09355','Camilla al pianoforte, vista dall’alto'),('g-lecce-7','L_09487','Camilla e Marco ridono fra gli applausi, in bianco e nero'),('g-lecce-8','L_09552','Camilla e Marco sorridono al pubblico')],
