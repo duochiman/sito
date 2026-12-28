@@ -220,7 +220,7 @@ nav div div a.lingua{color:var(--oro);letter-spacing:.06em}@media(min-width:901p
 /* Nuée ardente con la nube vera: la nube copre la foto, scorrendo si squarcia */
 .scena.nuvola{height:300vh;background:var(--nero);padding:0}.nuvola .palco{position:sticky;top:0;height:100svh;aspect-ratio:auto}.nuvola .telo{inset:0;height:auto;aspect-ratio:auto;clip-path:none;background:none}.nuvola .telo img{transform:scale(calc(1.10 - .10*var(--a,1)));filter:none}.nuvola .palco>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .nuvola .palco::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(9,8,7,.62) 70%,var(--nero));pointer-events:none}.nuvola .insegna,.nuvola .avvia{z-index:2}.nuvola .insegna p{opacity:1}.nuvola .insegna h2 span{transform:none}.nuvola .insegna .presto{opacity:var(--a,1)}
-.nuvola.senza{height:auto}.nuvola.senza .palco{position:relative}.nuvola.senza canvas{display:none}
+.nuvola.senza{height:auto}.nuvola.senza .palco{position:relative}.nuvola.senza canvas,.nuvola.foto canvas{display:none}
 @media(max-width:860px){.nuvola .palco{height:100svh}.nuvola .telo{inset:max(66px,calc(43svh - 43vw)) 0 auto;aspect-ratio:1200/1028}.nuvola .insegna{bottom:clamp(26px,6svh,60px)}.nuvola .avvia{top:43svh}}
 /* il disco: dopo il film, titolo e frase */
 .dopo-film{padding-top:clamp(20px,5vh,56px)}.dopo-film h1{font-size:clamp(50px,8.4vw,132px);line-height:.96;letter-spacing:-.025em}.dopo-film p{margin-top:24px;font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:#dbd0bf;max-width:34em}

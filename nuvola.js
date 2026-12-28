@@ -14,10 +14,12 @@ const U={};for(const n of['A','B','k','m','l'])U[n]=gl.getUniformLocation(P,n);g
 const T=[0,1].map(i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([9,8,7,255]));for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t});
 const film=(src,ciclo)=>{const v=document.createElement('video');v.muted=v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.loop=ciclo;v.preload='auto';v.src=D+src;return v};
 const carica=(i,v)=>{if(v.readyState<2)return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,T[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v)};
-let A=null,B=null,aperta=false,m=0,luce=0,vista=false,gira=0,prima=0;
+let A=null,B=null,aperta=false,m=0,luce=0,attesa=0,foto=false,vista=false,gira=0,prima=0;
 const liscio=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
-  if(!palco.classList.contains('aperto')){
+  // se il telefono non fa partire i filmati (risparmio energetico, rete lenta) resta la foto
+  if(!luce&&!foto&&(attesa+=dt)>6){foto=true;s.classList.add('foto');telo.style.visibility='visible';s.style.setProperty('--a','1');A.pause();B.pause()}
+  if(!foto&&!palco.classList.contains('aperto')){
     const r=s.getBoundingClientRect(),g=r.height-innerHeight,v=g>4?Math.max(0,Math.min(1,-r.top/g)):0;
     if(v>.40&&!aperta&&B.readyState>1){aperta=true;B.currentTime=0;B.play().catch(()=>{})}else if(v<.26&&aperta){aperta=false;A.play().catch(()=>{})}
     const k=aperta?Math.min(1,B.currentTime/((B.duration||4.7)-.05)):0,d=Math.min(piccolo?1.5:1.25,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
@@ -25,9 +27,9 @@ const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
     telo.style.visibility=m>0?'visible':'hidden';s.style.setProperty('--a',liscio(.10,.70,k).toFixed(3));
     if(w&&h){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(m<1)carica(0,A);if(m>0)carica(1,B);if(m>=1&&!A.paused)A.pause();const a=(w/h)/(16/9);gl.viewport(0,0,w,h);gl.uniform2f(U.k,a<1?a:1,a<1?1:1/a);gl.uniform1f(U.m,m*m*(3-2*m));gl.uniform1f(U.l,luce);gl.drawArrays(gl.TRIANGLES,0,3)}
   }
-  if(vista)gira=requestAnimationFrame(passo)};
+  if(vista&&!foto)gira=requestAnimationFrame(passo)};
 telo.style.visibility='hidden';s.style.setProperty('--a','0');
-const muovi=()=>{if(!A)return;if(vista){if(!aperta)A.play().catch(()=>{});if(!gira)gira=requestAnimationFrame(passo)}else{A.pause();if(!aperta)B.pause()}};
+const muovi=()=>{if(!A||foto)return;if(vista){if(!aperta)A.play().catch(()=>{});if(!gira)gira=requestAnimationFrame(passo)}else{A.pause();if(!aperta)B.pause()}};
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&!A){A=film('ciclo.mp4',true);B=film('apre.mp4',false);muovi()}},{rootMargin:'120% 0px'}).observe(s);
 new IntersectionObserver(e=>{vista=e[0].isIntersecting;muovi()}).observe(s);
 })();

@@ -40,5 +40,5 @@ scena('s4',s=>{const cv=$('c4');let p=null,q=.8,gx=0,gy=0,ux=0,uy=0;const im=new
 // la nube ribolle da sola; a meta' dello scorrimento si apre, tornando indietro si richiude
 scena('s5',(s,o)=>{const n=nube($('c5'),{ciclo:'nube/ciclo.mp4',apre:'nube/apre.mp4',dpr:piccolo?1.5:1.25});if(!n){s.classList.add('senza');return}
   o.cambia=v=>v?n.parti():n.ferma();if(o.vista)n.parti();
-  return dt=>{const v=quanto(s);if(v>.34)n.apri();else if(v<.22)n.chiudi();s.style.setProperty('--a',liscio(.10,.62,n.quanto).toFixed(3));s.querySelector('.quadro').classList.toggle('su',n.quanto>0);n.disegna(dt)}});
+  let attesa=0;return dt=>{if(s.classList.contains('senza'))return;if(n.A.readyState<2&&(attesa+=dt)>7){s.classList.add('senza');$('c5').style.display='none';return}const v=quanto(s);if(v>.34)n.apri();else if(v<.22)n.chiudi();s.style.setProperty('--a',liscio(.10,.62,n.quanto).toFixed(3));s.querySelector('.quadro').classList.toggle('su',n.quanto>0);n.disegna(dt)}});
 }
