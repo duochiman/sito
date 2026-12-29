@@ -44,9 +44,11 @@ window.partitura=function(cv,N,img){
   const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(.0353,.0314,.0275,1);
   const xs=q=>{const i=Math.max(0,Math.min(N.x.length-1.001,(q-N.t[0])/N.t[1])),k=i|0;return N.x[k]+(N.x[k+1]-N.x[k])*(i-k)};
-  const st={gx:0,gy:0,t:0};
+  // senza scheda grafica ogni fotogramma costa troppo: resta un'immagine ferma
+  const chi=gl.getExtension('WEBGL_debug_renderer_info'),nome=chi&&gl.getParameter(chi.UNMASKED_RENDERER_WEBGL)||gl.getParameter(gl.RENDERER)||'';
+  const st={gx:0,gy:0,t:0,scala:1,ferma:!/[?&]3d\b/.test(location.search)&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(nome)};
   st.disegna=q=>{ // q: istante della musica in secondi
-    const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    const dpr=Math.min(2,window.devicePixelRatio||1)*st.scala,w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);const asp=w/h,f=1/Math.tan(.36),n=.05,F=30,[ox,oy,D]=st.posto?st.posto(asp):asp<1?[.06,-.24,2.95]:[.48,-.05,1.98],A=Math.min(1,q/.7)*Math.min(1,Math.max(0,(N.dur-q)/.8));
     const Pm=[f/asp,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0];
     const ay=-.10+.16*st.gx+.035*Math.sin(st.t*.21),ax=.06+.10*st.gy+.02*Math.sin(st.t*.17),cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);

@@ -1,0 +1,18 @@
+// la foto ferma, la scena in 3D, il logo e i due ingressi si dispongono insieme: la cassaforte è la sorgente di luce di tutto
+  const posto=(W,H)=>{const a=3024/2012,alto=W/H<1.2;let w,h,x,y;
+    if(alto){const b=Math.max(206,Math.min(H*.33,420));h=Math.min(W/.66/a,(H-b)/.87);w=h*a;x=W/2-w*.47;y=Math.max(0,Math.min(90,(H-.87*h-b)*.3))}
+    else{w=Math.min(H*a,W*.948);h=w/a;x=Math.min(W-w*.815,W*.44-w*.14);y=H-h}
+    return[x,y,w,h,alto]};
+  const metti=()=>{const e=document.getElementById('inizio'),W=e.clientWidth,H=e.clientHeight,[x,y,w,h,alto]=posto(W,H),cx=x+w*.457,cy=y+h*.7335,px=v=>v.toFixed(1)+'px',dai=(q,o)=>{for(const k in o)q.style.setProperty(k,o[k])};
+    let bh,g,lw,lp,cb,su;
+    if(alto){const y0=y+h*.875,S=H-y0;bh=Math.max(46,Math.min(64,S*.2));g=Math.max(14,Math.min(38,S*.09));lw=Math.min(W*.62,(S-bh-g-S*.13)*1.178,400);lp=Math.min(W-36,Math.max(lw,306));cb=W/2;su=y0+(S-lw/1.178-g-bh)*.42}
+    else{const L=x+w*.14;bh=Math.max(42,Math.min(66,H*.078));g=Math.max(16,H*.058);lw=Math.min(L*.64,H*.54,470);lp=Math.max(lw,Math.min(L-32,300));cb=L/2;su=Math.max(H*.04,cy-bh/2-g-lw/1.178)}
+    Object.assign(document.getElementById('ferma').style,{left:px(x),top:px(y),width:px(w),height:px(h)});
+    dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g)});e.classList.toggle('alto',alto);
+    // per ogni pezzo: dove sta la luce, quanto è lontana, da che parte arriva
+    let lungo=0;const r0=e.getBoundingClientRect();for(const q of e.querySelectorAll('[data-luce]')){const r=q.getBoundingClientRect(),X=cx+r0.left-r.left,Y=cy+r0.top-r.top,dx=X-Math.max(0,Math.min(r.width,X)),dy=Y-Math.max(0,Math.min(r.height,Y)),d=Math.hypot(dx,dy),f=Math.hypot(Math.max(X,r.width-X),Math.max(Y,r.height-Y)),n=Math.hypot(X-r.width/2,Y-r.height/2)||1;lungo=Math.max(lungo,f);dai(q,{'--x':px(X),'--y':px(Y),'--d':px(d),'--e':px(f-d),'--vx':((X-r.width/2)/n).toFixed(3),'--vy':((Y-r.height/2)/n).toFixed(3)})}
+    dai(e,{'--rmax':px(lungo+300)})};
+  metti();addEventListener('resize',metti);addEventListener('load',metti);
+  // si parte al buio: se il 3D non arriva in tempo si accendono la foto, il logo e i pulsanti
+  const accendi=da=>{const e=document.getElementById('inizio');e.style.setProperty('--da',da+'s');e.addEventListener('animationend',v=>{if(v.animationName==='fronte')e.classList.remove('buio','accesa')});e.classList.add('accesa')};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');e.classList.add('buio');if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');accendi(-1.5)},3600)}else accendi(-1.2)}

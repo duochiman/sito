@@ -22,7 +22,7 @@ P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINIT
 ('alto','L_09086',(.105,.045,.875,1),1300),
 ('applausi','L_09487',(.265,.12,.734,1),938),
 ('video-fuzzy','N_189',(.035,.055,.805,.7),1540),('nube','N_183',(0,.03,1,.873),1900),('nube-tel','N_183',(.02,.03,.775,1),1200),
-('campana','B_Profilo_Facebook',(0,0,1,1),2200),('campana-v','B_Profilo_Facebook',(.055,0,.865,1),1100),
+('tesa','B_A_0881_Migliorata',(0,0,1,1),2200),('tesa-v','B_A_0881_Migliorata',(.07,0,.80,.885),1100),
 ('marco','N_96',(.03,.025,.97,.808),900),('camilla','N_138',(0,.15,1,.983),900)]
 # --- colore: due foto portate vicino al nero caldo della pagina; volti e oro non cambiano
 def neutro(im,forza=.62):
@@ -37,7 +37,7 @@ def sala(im):
     yy,xx=np.mgrid[0:h,0:w].astype(np.float32); d=np.hypot((xx/w-.5)*1.02,(yy/h-.48)*1.06); v=1-.30*np.clip((d-.44)/.32,0,1)**1.5
     v*=1-.80*np.clip(1-yy/(h*.036),0,1)**.6*np.clip(1-(xx/w-.105)/.05,0,1)   # il bordo bianco in alto a sinistra
     return Image.fromarray((np.clip(f*v[...,None],0,1)*255+.5).astype(np.uint8))
-COLORE={'campana':neutro,'campana-v':neutro,'alto':sala}
+COLORE={'tesa':neutro,'tesa-v':neutro,'alto':sala}
 # --- galleria: per ogni fila (computer) nome, foto, descrizione. Sul telefono le verticali vanno a due a due: in ogni gruppo sono in numero pari
 S=pathlib.Path('/home/claude/sito/foto_sito')
 GALLERIA=[('Ritratti',[[('g-cassaforte','D_FRONTE_DEFINITIVA','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano'),('g-blu','D_INTERNO','Camilla con il sax soprano e Marco con il contralto'),('g-sorriso','D_INTERNO_2','Camilla sorride con il soprano in mano, Marco si volta verso di lei')],
@@ -56,6 +56,8 @@ if __name__=='__main__':
     solo=sys.argv[1:]
     for n,k,r,w in P:
         if not solo or n in solo: salva(COLORE.get(n,lambda x:x)(taglia(apri(k),r)),n,w)
+    if not solo or 'video-nuee' in solo:   # la copertina di Nuée ardente in Media: un fotogramma del video stesso, il sax da vicino
+        c=cv2.VideoCapture(str(D.parent/'video/nuee.mp4')); c.set(cv2.CAP_PROP_POS_FRAMES,7); salva(Image.fromarray(cv2.cvtColor(c.read()[1],cv2.COLOR_BGR2RGB)),'video-nuee',1540)
     if not solo or 'galleria' in solo:
         for _,file in GALLERIA:
             for f in file:
