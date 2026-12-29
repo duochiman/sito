@@ -1,5 +1,5 @@
 # Dalle copie grandi (2000-2600 px, senza dati personali) alle immagini del sito. Le foto originali restano sul PC di Marco, in sito/foto:
-# D_ = «Foto disco», B_ = primo fotografo (Bari, aprile 2025), L_ = Lecce (novembre 2025), N_ = registrazione di Monopoli (14/12/2026). Il numero e' quello del file.
+# D_ = «Foto disco», B_ = primo fotografo (Bari, aprile 2025), L_ = Lecce (novembre 2025), N_ = registrazione del 14/12/2026 (Barletta, studio di Nicola Monopoli). Il numero e' quello del file.
 import sys,pathlib,cv2,numpy as np
 from PIL import Image
 G=pathlib.Path('/home/claude/sito/grandi'); D=pathlib.Path('/home/claude/sito-github/img')

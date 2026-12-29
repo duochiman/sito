@@ -21,7 +21,7 @@ const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
   if(!luce&&!foto&&(attesa+=dt)>6){foto=true;s.classList.add('foto');telo.style.visibility='visible';s.style.setProperty('--a','1');A.pause();B.pause()}
   if(!foto&&!palco.classList.contains('aperto')){
     const r=s.getBoundingClientRect(),g=r.height-innerHeight,v=g>4?Math.max(0,Math.min(1,-r.top/g)):0;
-    if(v>.40&&!aperta&&B.readyState>1){aperta=true;B.currentTime=0;B.play().catch(()=>{});if(clip){clip.currentTime=0;clip.play().catch(()=>{})}}else if(v<.26&&aperta){aperta=false;A.play().catch(()=>{});if(clip)clip.pause()}
+    if(v>.40&&!aperta&&B.readyState>1){aperta=true;B.currentTime=0;B.play().catch(()=>{});if(clip){prendi();clip.currentTime=0;clip.play().catch(()=>{})}}else if(v<.26&&aperta){aperta=false;A.play().catch(()=>{});if(clip)clip.pause()}
     const k=aperta?Math.min(1,B.currentTime/((B.duration||4.7)-.05)):0,d=Math.min(piccolo?1.5:1.25,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
     m+=Math.sign(+aperta-m)*Math.min(Math.abs(+aperta-m),dt/(aperta?.45:.9));if(A.readyState>1)luce=Math.min(1,luce+dt*1.4);
     telo.style.visibility=m>0?'visible':'hidden';s.style.setProperty('--a',liscio(.10,.70,k).toFixed(3));
