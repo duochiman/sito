@@ -16,7 +16,7 @@
 <link rel="icon" href="../img/icona-48.png" type="image/png"><link rel="apple-touch-icon" href="../img/icona-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="font" type="font/woff2" href="../font/fraunces.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="../font/inter.woff2" crossorigin>
-<link rel="stylesheet" href="../stile.css?v=84a9d85d">
+<link rel="stylesheet" href="../stile.css?v=4c8a606a">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "@id": "https://duochiman.com/#duo", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/", "email": "duochiman@gmail.com", "image": "https://duochiman.com/img/anteprima.jpg", "logo": "https://duochiman.com/img/icona-512.png", "description": "Saxophone and piano duo formed by Marco Mancini and Camilla Chiga.", "genre": ["Classical music", "Chamber music"], "award": ["Absolute First Prize, International Chamber Music Competition of Magliano Sabina, 2026", "Absolute First Prize, “Don Vincenzo Vitti” International Music Competition, Castellana Grotte, 2026"], "member": [{"@type": "Person", "name": "Marco Mancini", "description": "Saxophone"}, {"@type": "Person", "name": "Camilla Chiga", "description": "Piano"}], "sameAs": ["https://www.instagram.com/duochiman", "https://www.youtube.com/@duochiman", "https://www.facebook.com/share/1D6CiiQRPR/"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/"}</script>
@@ -39,7 +39,7 @@
   const metti=()=>{const e=document.getElementById('inizio'),W=e.clientWidth,H=e.clientHeight,[x,y,w,h,alto]=posto(W,H),cx=x+w*.457,cy=y+h*.7335,px=v=>v.toFixed(1)+'px',dai=(q,o)=>{for(const k in o)q.style.setProperty(k,o[k])};
     let bh,g,lw,lp,cb,su;
     if(alto){const y0=y+h*.875,S=H-y0;bh=Math.max(46,Math.min(64,S*.2));g=Math.max(14,Math.min(38,S*.09));lw=Math.min(W*.62,(S-bh-g-S*.13)*1.178,400);lp=Math.min(W-36,Math.max(lw,306));cb=W/2;su=y0+(S-lw/1.178-g-bh)*.42}
-    else{const L=x+w*.14;bh=Math.max(42,Math.min(66,H*.078));g=Math.max(16,H*.058);lw=Math.min(L*.64,H*.54,470);lp=Math.max(lw,Math.min(L-32,300));cb=L/2;su=Math.max(H*.04,cy-bh/2-g-lw/1.178)}
+    else{const L=x+w*.14;bh=Math.max(42,Math.min(82,20+H*.051));g=Math.max(16,H*.058);lw=Math.min(L*.64,H*.54,620);lp=Math.max(lw,Math.min(L-32,300));cb=L/2;su=Math.max(H*.04,cy-bh/2-g-lw/1.178)}
     Object.assign(document.getElementById('ferma').style,{left:px(x),top:px(y),width:px(w),height:px(h)});
     dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g)});e.classList.toggle('alto',alto);
     // per ogni pezzo: dove sta la luce, quanto è lontana, da che parte arriva

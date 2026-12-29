@@ -277,7 +277,8 @@ nav div div a.lingua{color:var(--oro);letter-spacing:.06em}@media(min-width:901p
 .marchio{position:relative;width:var(--lw,250px);margin:0;line-height:0}.marchio img{width:100%;height:auto;display:block}
 .marchio i{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(img/logo_v.webp) 0 0/100% 100%;mask:url(img/logo_v.webp) 0 0/100% 100%;background:radial-gradient(circle at var(--x,50%) var(--y,150%),rgba(255,249,230,.80) var(--d,0px),rgba(255,240,205,.30) calc(var(--d,0px) + var(--e,400px)*.34),transparent calc(var(--d,0px) + var(--e,400px)*.78))}
 .ingressi{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,calc(var(--lp,310px)*.034),16px);width:var(--lp,310px)}
-.ingressi a{position:relative;display:grid;place-items:center;height:var(--bh,56px);border-radius:99px;font:400 clamp(17px,calc(var(--bh,56px)*.355),23px)/1 Fraunces,Georgia,serif;letter-spacing:.012em;white-space:nowrap;text-decoration:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.ingressi a{position:relative;display:grid;place-items:center;height:var(--bh,56px);border-radius:99px;font:400 clamp(17px,calc(var(--bh,56px)*.355),28px)/1 Fraunces,Georgia,serif;letter-spacing:.012em;white-space:nowrap;text-decoration:none;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+:lang(en) .ingressi{grid-template-columns:1fr 1.3fr}
 .ingressi a::before,.ingressi a::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
 .ingressi span{position:relative;padding-bottom:.06em}
 /* «Entra»: champagne pieno, chiaro dalla parte della luce e bruno da quella opposta */
