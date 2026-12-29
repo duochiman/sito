@@ -2,10 +2,10 @@
 (()=>{
 'use strict';
 const s=document.getElementById('nuee-ardente');if(!s)return;
-const palco=s.querySelector('.palco'),cv=s.querySelector('canvas'),telo=s.querySelector('.telo'),radice=document.documentElement.dataset.radice||'',D=radice+s.dataset.nube+'/',alto=innerWidth<innerHeight*.8,coda=alto?'-v':'',forma=alto?608/1080:16/9,clip=telo.querySelector('video'),piccolo=innerWidth<861||matchMedia('(pointer:coarse)').matches;
+const palco=s.querySelector('.palco'),cv=s.querySelector('canvas'),telo=s.querySelector('.telo'),radice=document.documentElement.dataset.radice||'',D=radice+s.dataset.nube+'/',alto=innerWidth<innerHeight*.8,coda=alto?'-v':'',forma=alto?608/1080:16/9,clip=telo.querySelector('video'),largo=innerWidth>860||innerWidth>innerHeight*1.3,piccolo=innerWidth<861||matchMedia('(pointer:coarse)').matches;
 const V='attribute vec2 q;varying vec2 p;void main(){p=q*.5+.5;gl_Position=vec4(q,0.,1.);}';
 const F=`precision highp float;varying vec2 p;uniform sampler2D A,B;uniform vec2 k;uniform float m,l,v;
-void main(){vec2 u=(p-.5)*k+.5;u.y=1.-u.y;vec3 a=texture2D(A,u).rgb;vec2 z=${alto?'vec2(.5,0.)':'vec2(0.,.5)'},c=u*(1.-z);c=clamp(c,vec2(.0012),1.-.0012-z);vec3 b=texture2D(B,c).rgb;float t=texture2D(B,c+z).g;t=clamp((t-.008)*1.02,0.,1.);b*=smoothstep(0.,.045,t);gl_FragColor=mix(vec4(a,1.),vec4(b,t+(1.-t)*v),m)*l;}`;
+void main(){vec2 u=(p-.5)*k+.5;u.y=1.-u.y;vec3 a=texture2D(A,u).rgb;vec2 z=${alto?'vec2(.5,0.)':'vec2(0.,.5)'},c=u*(1.-z);c=clamp(c,vec2(.0012),1.-.0012-z);vec3 b=texture2D(B,c).rgb;float t=texture2D(B,c+z).g;t=clamp((t-.008)*1.02,0.,1.);b*=smoothstep(0.,.045,t);gl_FragColor=mix(vec4(a,1.),vec4(b,t+(1.-t)*v),m)*l*smoothstep(0.,.15,p.y);}`;
 const gl=matchMedia('(prefers-reduced-motion:reduce)').matches?null:cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
 if(!gl){s.classList.add('senza');return}
 const P=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);gl.attachShader(P,o)}gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS)){s.classList.add('senza');return}gl.useProgram(P);
@@ -18,7 +18,7 @@ let A=null,B=null,aperta=false,m=0,luce=0,attesa=0,foto=false,vista=false,gira=0
 const liscio=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
   // se il telefono non fa partire i filmati (risparmio energetico, rete lenta) resta la foto
-  if(!luce&&!foto&&(attesa+=dt)>6){foto=true;s.classList.add('foto');telo.style.visibility='visible';s.style.setProperty('--a','1');A.pause();B.pause();if(clip)clip.play().catch(()=>{})}
+  if(!luce&&!foto&&(attesa+=dt)>6){foto=true;s.classList.add('foto');telo.style.visibility='visible';s.style.setProperty('--a','1');A.pause();B.pause()}
   if(!foto&&!palco.classList.contains('aperto')){
     const r=s.getBoundingClientRect(),g=r.height-innerHeight,v=g>4?Math.max(0,Math.min(1,-r.top/g)):0;
     if(v>.40&&!aperta&&B.readyState>1){aperta=true;B.currentTime=0;B.play().catch(()=>{});if(clip){clip.currentTime=0;clip.play().catch(()=>{})}}else if(v<.26&&aperta){aperta=false;A.play().catch(()=>{});if(clip)clip.pause()}
@@ -29,7 +29,10 @@ const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
   }
   if(vista&&!foto)gira=requestAnimationFrame(passo)};
 telo.style.visibility='hidden';s.style.setProperty('--a','0');
-const muovi=()=>{if(!A||foto)return;if(vista){if(!aperta)A.play().catch(()=>{});else if(clip&&!palco.classList.contains('aperto'))clip.play().catch(()=>{});if(!gira)gira=requestAnimationFrame(passo)}else{A.pause();if(!aperta)B.pause();if(clip)clip.pause()}};
-new IntersectionObserver(e=>{if(e[0].isIntersecting&&!A){A=film('ciclo'+coda+'.mp4',true);B=film('apre'+coda+'.mp4',false);muovi()}},{rootMargin:'120% 0px'}).observe(s);
+// il tratto muto si scarica appena la nube si muove, così quando il fumo si apre è pronto; finché non parte c'è la foto
+const prendi=()=>{if(!clip||clip.src||!s.dataset.clip)return;clip.addEventListener('playing',()=>telo.classList.add('va'),{once:true});clip.preload='auto';clip.src=radice+s.dataset.clip+(largo?'':'-v')+'.mp4'};
+const b=s.querySelector('.avvia');if(b)b.addEventListener('click',()=>{for(const v of[A,B,clip])if(v)v.pause()});
+const muovi=()=>{if(!A||foto||palco.classList.contains('aperto'))return;if(vista){if(!aperta)A.play().catch(()=>{});else if(clip)clip.play().catch(()=>{});if(!gira)gira=requestAnimationFrame(passo)}else{A.pause();if(!aperta)B.pause();if(clip)clip.pause()}};
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&!A){A=film('ciclo'+coda+'.mp4',true);B=film('apre'+coda+'.mp4',false);A.addEventListener('playing',prendi,{once:true});muovi()}},{rootMargin:'120% 0px'}).observe(s);
 new IntersectionObserver(e=>{vista=e[0].isIntersecting;muovi()}).observe(s);
 })();

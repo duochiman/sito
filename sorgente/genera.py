@@ -273,14 +273,14 @@ BIO=''.join(re.findall(r'<div class="testo sale">(.*?)</div>',corpo,re.S)[:1]+[r
 pagina('chi-siamo','Il Duo: Marco Mancini e Camilla Chiga | Duo Chiman','Il curriculum del Duo Chiman: Camilla Chiga, pianoforte, e Marco Mancini, saxofono. Il disco per Da Vinci Classics, i premi del 2026, i concerti.',corpo,[GRUPPO],foto=('nero','nero-v'))
 
 # ---------------------------------------------------------------- progetti
-VIDEO_NUEE=''   # il codice del video di YouTube: quello dopo youtu.be/ . Finché è vuoto la scena dice che il video sta arrivando
-LOOP_NUEE=''    # un tratto muto del video, in video/ (per esempio nuee.mp4, 10-15 secondi): si muove già dietro la nube quando si dissolve. Finché è vuoto c'è la foto
+VIDEO_NUEE='ORq0XneJZQA'   # il codice del video di YouTube: quello dopo youtu.be/ . Se è vuoto la scena dice che il video sta arrivando
+LOOP_NUEE='nuee'            # il tratto muto dietro la nube: video/nuee.mp4 (schermi larghi) e video/nuee-v.mp4 (telefono), fatti da nuee/monta.py. Se è vuoto c'è la foto
 def lett(id_,img,et,piccolo=True): return f'<button class="lettore{" piccolo" if piccolo else ""}" data-yt="{id_}" aria-label="{et}"><i><img src="img/{img}.webp" alt="" width="508" height="904" loading="lazy"></i></button>'
-NUEE=f'''<section class="scena nuvola" id="nuee-ardente" data-nube="film/nube"><div class="palco">
-  <div class="telo">{quadro('nube','nube-tel','Marco suona il sax contralto e Camilla al pianoforte alza un braccio, durante la registrazione','loading="lazy"')}{f'<video src="video/{LOOP_NUEE}" muted loop playsinline preload="none" aria-hidden="true"></video>' if LOOP_NUEE else ''}</div>
+NUEE=f'''<section class="scena nuvola" id="nuee-ardente" data-nube="film/nube"{f' data-clip="video/{LOOP_NUEE}"' if LOOP_NUEE else ''}><div class="palco">
+  <div class="telo">{quadro('nube','nube-tel','Marco suona il sax contralto e Camilla al pianoforte alza un braccio, durante la registrazione','loading="lazy"')}{'<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>' if LOOP_NUEE else ''}</div>
   <canvas aria-hidden="true"></canvas>
   <div class="insegna"><p>Vincent David</p><h2><span>Nuée</span> <span>ardente</span></h2>{'' if VIDEO_NUEE else '<p class="presto">Il video arriva nei prossimi giorni</p>'}</div>
-  {f'<button class="avvia" data-yt="{VIDEO_NUEE}" aria-label="Guarda il video: Vincent David, Nuée ardente"></button>' if VIDEO_NUEE else ''}
+  {f'<button class="avvia" data-yt="{VIDEO_NUEE}" aria-label="Guarda il video: Vincent David, Nuée ardente"><span>Guarda il video</span></button>' if VIDEO_NUEE else ''}
 </div></section>
 '''
 def porta(id_,ordine,img,tel,alt,titolo,frase,chi,classe=''): return f'''<a class="porta{classe}" href="#{id_}">{quadro(img,tel,alt,'fetchpriority="high"')}<div class="dentro"><p class="ordine">{ordine}</p><h2>{titolo}</h2><p>{frase}</p><p class="chi">{chi}</p></div><svg class="giu" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3v15M5 12.5l6 6 6-6"/></svg></a>'''
