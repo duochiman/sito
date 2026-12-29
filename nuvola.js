@@ -25,14 +25,16 @@ const liscio=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3
 const resta=()=>{if(foto||luce)return;foto=true;s.classList.add('foto');telo.style.visibility='visible';s.style.setProperty('--a','1');if(A)A.pause()};
 // certi telefoni scaricano un filmato solo quando gli si chiede di partire: lo si chiede, e lo si richiede finché non parte
 const parti=(v,t)=>{const p=v.play();if(p)p.catch(e=>{if(v===A&&e.name==='NotAllowedError')resta()})};
+// un filmato che risulta in moto ma non avanza da quasi due secondi (WebKit, dopo il giro) si fa ripartire dall'inizio
+const veglia=(v,t)=>{if(v.paused||v.readyState<2||v.currentTime!==v._t){v._t=v.currentTime;v._q=t}else if(t-v._q>1800){v._q=t;v.currentTime=0;parti(v)}};
 const passo=t=>{gira=0;const dt=Math.min(.05,(t-prima)/1000||.016);prima=t;
   if(!luce&&(attesa+=dt)>7)resta();
   if(!foto&&!palco.classList.contains('aperto')){
     const r=s.getBoundingClientRect(),g=r.height-innerHeight,v=g>4?Math.max(0,Math.min(1,-r.top/g)):0,pronta=A.readyState>1;
     if(v>.38&&!aperta&&luce>.5){aperta=true;telo.style.visibility='visible';if(clip&&T<.05&&clip.currentTime)clip.currentTime=0}else if(v<.24&&aperta)aperta=false;
     T=Math.max(0,Math.min(1,T+dt*(aperta?1/4.4:-1/2.8)));if(pronta)luce=Math.min(1,luce+dt*1.4);
-    if(T<1){if(A.paused&&t-chiestoA>500){chiestoA=t;parti(A)}}else if(!A.paused)A.pause();
-    if(clip){if(aperta||T>0){prendi();if(clip.paused&&t-chiestoC>500){chiestoC=t;parti(clip)}}else if(!clip.paused&&clip.dataset.pronto)clip.pause()}
+    if(T<1){if(A.paused&&t-chiestoA>500){chiestoA=t;parti(A)}else veglia(A,t)}else if(!A.paused)A.pause();
+    if(clip){if(aperta||T>0){prendi();if(clip.paused&&t-chiestoC>500){chiestoC=t;parti(clip)}else veglia(clip,t)}else if(!clip.paused&&clip.dataset.pronto)clip.pause()}
     telo.style.visibility=T>0||aperta?'visible':'hidden';s.style.setProperty('--a',liscio(.10,.70,T).toFixed(3));
     const d=Math.min(piccolo?1.5:1.25,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
     if(w&&h&&pronta){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}

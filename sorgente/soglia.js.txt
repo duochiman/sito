@@ -14,5 +14,5 @@
     dai(e,{'--rmax':px(lungo+300)})};
   metti();addEventListener('resize',metti);addEventListener('load',metti);
   // si parte al buio: se il 3D non arriva in tempo si accendono la foto, il logo e i pulsanti
-  const accendi=da=>{const e=document.getElementById('inizio');e.style.setProperty('--da',da+'s');e.addEventListener('animationend',v=>{if(v.animationName==='fronte')e.classList.remove('buio','accesa')});e.classList.add('accesa')};
+  const accendi=da=>{const e=document.getElementById('inizio');e.style.setProperty('--da',da+'s');e.addEventListener('animationend',v=>{if(v.animationName==='fronte')e.classList.remove('buio','accesa')});e.classList.add('accesa');setTimeout(()=>e.classList.remove('buio','accesa'),(3.7+da)*1000)};
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');e.classList.add('buio');if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');accendi(-1.5)},3600)}else accendi(-1.2)}
