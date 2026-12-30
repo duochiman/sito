@@ -9,7 +9,7 @@ RETI='<a class="tasto" href="https://www.instagram.com/duochiman">Instagram</a><
 INVITO='<section class="invito"><div class="largo sale"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>'
 # GitHub tiene i file in memoria dieci minuti: il numero dopo ?v= cambia quando cambia il file, così nessuno vede pezzi vecchi e nuovi insieme
 import hashlib
-V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nuvola.js','nastro/partitura.js','nastro/nastro.js')}
+V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','nastro/partitura.js','nastro/nastro.js')}
 # dalla soglia si entra senza stacco: dove il browser lo sa fare la foto resta ferma e cambia solo quello che c'è intorno
 PASSA='<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>\n'
 def ico(n):
@@ -37,7 +37,7 @@ def tr_dati(v):
     if isinstance(v,dict): return {k:(w if k in ('@id','@type','@context','url','image','logo','sameAs','email','d','startDate') else tr_dati(w)) for k,w in v.items()}
     return [tr_dati(w) for w in v] if isinstance(v,list) else tr(v,avvisa=False) if isinstance(v,str) else v
 def su(t):   # gli indirizzi dei file, visti da una cartella più in basso
-    t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|film/|stile\.css|sito\.js|apertura\.js|nuvola\.js|nastro/)',r'\1../\2',t); return re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
+    t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|film/|stile\.css|sito\.js|apertura\.js|nuvola\.js|corde\.js|nastro/)',r'\1../\2',t); return re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
 def inglese(t,nome):
     def tag(m):
         g=m[0]
@@ -111,10 +111,10 @@ def testata(titolo,testo,img,tel,alt,f='50% 40%',m='50% 30%',larga='74%',classe=
     return f'<header class="testata{" "+classe if classe else ""}" style="--l:{larga}">'+quadro(img,tel,alt,f'fetchpriority="high" style="--f:{f};--m:{m}"')+f'<div class="largo"><h1>{titolo}</h1>{testo if testo.startswith("<") or not testo else "<p>"+testo+"</p>"}</div></header>'
 
 # scene calcolate prima: una cartella di fotogrammi numerati, in film/
-def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,salto=1):   # salto=2: i dispari sono ricavati dai vicini, da fermi si mostrano solo i pari
+def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,fondo=False):   # fondo: c'è anche la profondità di ogni fotogramma, e corde.js disegna le posizioni intermedie
     from PIL import Image
     c=f'film/{n}'; b=(Q if (Q/c).is_dir() else D)/c; N=len(list(b.glob('[0-9]*.webp'))); posa=posa if posa>=0 else N-1; w,h=Image.open(b/f'{posa:03d}.webp').size; v=b.parent/(b.name+'-v'); tel=f' data-tel="{c}-v" data-ntel="{len(list(v.glob("[0-9]*.webp")))}"' if v.is_dir() and not mano else ''
-    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{f' data-salto="{salto}"' if salto>1 else ""} aria-hidden="true"></canvas></div></section>\n'
+    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{' data-fondo' if fondo else ""} aria-hidden="true"></canvas></div></section>\n'
 
 # ---------------------------------------------------------------- concerti
 CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monteroni di Lecce','IX stagione concertistica «Opera Prima», organizzata dall’omonima associazione musicale di Arnesano'),
@@ -227,7 +227,7 @@ corpo=f'''
   <p>Due artisti che fanno dell’intensità e della profondità i propri alberi maestri, in cerca di una vibrante intesa con il pubblico. Hanno inciso per Da Vinci Classics, Digressione Music e Moto Armonico Records.</p>
   <a class="tasto altro" href="chi-siamo">Conosci il duo</a></div>
 </div></section>
-{film('pianoforte','Dentro un pianoforte a coda: il nome Duo Chiman in oro lucido sul telaio, fra le corde e il feltro rosso',-1,giro='320vh',cop='.28,.5',vede='.88',salto=2)}<section class="scorre" aria-label="Dove hanno suonato e concorsi vinti">{scorri(['Camerata Musicale Barese','Camerata Musicale Salentina','Museo Castromediano di Lecce','Festival del Capo di Leuca','Palazzo Baronale di Torchiara','Teatro Petruzzelli di Bari','Accademia Filarmonica di Roma','Società Umanitaria di Milano','Istituto Francese di Napoli','Teatro Van Westerhout','Istituto Pontificio di Musica Sacra','Festival San Giacomo di Bologna','Accademia Musicale Pescarese'])}{scorri(['Musica da Camera di Magliano Sabina','Don Vincenzo Vitti di Castellana Grotte','Osimo Piano Hours Festival','Città di Spoleto','Ferruccio Busoni di Fucecchio','Premio Nazionale delle Arti','G. Rospigliosi di Lamporecchio','Luigi Nono di Venaria Reale','Curci di Barletta','Premio Niccolò Piccinni di Bari','A. Zinetti di Sanguinetto','A.M.A. Calabria','Rovere d’Oro'])}</section>
+{film('pianoforte','Dentro un pianoforte a coda: il nome Duo Chiman in oro lucido sul telaio, fra le corde e il feltro rosso',-1,giro='175vh',cop='.28,.5',vede='.88',fondo=True)}<section class="scorre" aria-label="Dove hanno suonato e concorsi vinti">{scorri(['Camerata Musicale Barese','Camerata Musicale Salentina','Museo Castromediano di Lecce','Festival del Capo di Leuca','Palazzo Baronale di Torchiara','Teatro Petruzzelli di Bari','Accademia Filarmonica di Roma','Società Umanitaria di Milano','Istituto Francese di Napoli','Teatro Van Westerhout','Istituto Pontificio di Musica Sacra','Festival San Giacomo di Bologna','Accademia Musicale Pescarese'])}{scorri(['Musica da Camera di Magliano Sabina','Don Vincenzo Vitti di Castellana Grotte','Osimo Piano Hours Festival','Città di Spoleto','Ferruccio Busoni di Fucecchio','Premio Nazionale delle Arti','G. Rospigliosi di Lamporecchio','Luigi Nono di Venaria Reale','Curci di Barletta','Premio Niccolò Piccinni di Bari','A. Zinetti di Sanguinetto','A.M.A. Calabria','Rovere d’Oro'])}</section>
 <section class="progetti" id="progetti"><div class="largo">
   <h2 class="sale">Programmi da concerto</h2>
   <div class="carte">
@@ -246,7 +246,7 @@ corpo=f'''
 </div></section>
 <section class="contatti" id="contatti"><div class="largo sale"><img src="img/logo_v.webp" alt="Duo Chiman" width="620" height="526" loading="lazy"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>{PROSSIMI}
 '''
-pagina('home','Home | Duo Chiman, saxofono e pianoforte','Il Duo Chiman, Marco Mancini al saxofono e Camilla Chiga al pianoforte: i programmi da concerto, le prossime date e i premi.',corpo,[GRUPPO,*EVENTI],testa=PASSA)
+pagina('home','Home | Duo Chiman, saxofono e pianoforte','Il Duo Chiman, Marco Mancini al saxofono e Camilla Chiga al pianoforte: i programmi da concerto, le prossime date e i premi.',corpo,[GRUPPO,*EVENTI],testa=PASSA+f'<script src="corde.js?v={V["corde.js"]}" defer></script>\n')
 
 # ---------------------------------------------------------------- l'app: una pagina tutta sua
 corpo=f'''
@@ -457,7 +457,7 @@ rimanda('cookie-policy','privacy-policy'); rimanda('disco','discografia'); riman
 ''',encoding='utf-8')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-29</lastmod></url>\n' for p in ('','home','chi-siamo','progetti','discografia','concerti','media','app','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
-for f in ('stile.css','sito.js','apertura.js','nuvola.js'): shutil.copy(Q/f,D/f)
+for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js'): shutil.copy(Q/f,D/f)
 if (Q/'film').is_dir(): shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')   # nell'archivio i fotogrammi stanno già in film/
 (D/'nastro').mkdir(exist_ok=True)
 for f in (Q/'nastro').iterdir(): shutil.copy(f,D/'nastro'/f.name)
