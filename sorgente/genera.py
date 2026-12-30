@@ -194,8 +194,8 @@ corpo=f'''
   {CASSAFORTE}
   <canvas id="scena" aria-hidden="true"></canvas>
   <div class="insieme">
-    <h1 class="marchio" data-luce><img src="img/logo_v.webp" srcset="img/logo_v.webp 620w, img/logo_soglia.webp 1000w" sizes="(max-aspect-ratio:12/10) 62vw, 28vw" alt="Duo Chiman, saxofono e pianoforte" width="1000" height="849" fetchpriority="high"><i aria-hidden="true"></i></h1>
-    <div class="ingressi"><a class="entra" href="home" data-luce><span>Entra</span></a><a class="verso-app" href="app" data-luce><span>Vai all’App</span></a></div>
+    <h1 class="marchio" data-luce><span class="alone"></span><img src="img/logo_v.webp" srcset="img/logo_v.webp 620w, img/logo_soglia.webp 1000w" sizes="(max-aspect-ratio:12/10) 62vw, 28vw" alt="Duo Chiman, saxofono e pianoforte" width="1000" height="849" fetchpriority="high"><i aria-hidden="true"><b></b><s></s></i></h1>
+    <div class="ingressi"><a class="entra" href="home" data-luce><b></b><span>Entra</span></a><a class="verso-app" href="app" data-luce><b></b><span>Vai all’App</span></a></div>
   </div>
   {{LINGUA}}
   <script>

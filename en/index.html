@@ -16,7 +16,7 @@
 <link rel="icon" href="../img/icona-48.png" type="image/png"><link rel="apple-touch-icon" href="../img/icona-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="font" type="font/woff2" href="../font/fraunces.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="../font/inter.woff2" crossorigin>
-<link rel="stylesheet" href="../stile.css?v=edbe49dd">
+<link rel="stylesheet" href="../stile.css?v=793f1c6d">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "@id": "https://duochiman.com/#duo", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/", "email": "duochiman@gmail.com", "image": "https://duochiman.com/img/anteprima.jpg", "logo": "https://duochiman.com/img/icona-512.png", "description": "Saxophone and piano duo formed by Marco Mancini and Camilla Chiga.", "genre": ["Classical music", "Chamber music"], "award": ["Absolute First Prize, International Chamber Music Competition of Magliano Sabina, 2026", "Absolute First Prize, “Don Vincenzo Vitti” International Music Competition, Castellana Grotte, 2026"], "member": [{"@type": "Person", "name": "Marco Mancini", "description": "Saxophone"}, {"@type": "Person", "name": "Camilla Chiga", "description": "Piano"}], "sameAs": ["https://www.instagram.com/duochiman", "https://www.youtube.com/@duochiman", "https://www.facebook.com/share/1D6CiiQRPR/"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/"}</script>
@@ -26,8 +26,8 @@
   <img class="ferma" id="ferma" src="../img/disco.webp" srcset="../img/disco.webp 1300w, ../img/disco-g.webp 2100w" sizes="(max-aspect-ratio:95/100) 152vw, 85vw" alt="Marco opens a small safe holding a miniature violin and flute, while Camilla looks at him with the soprano saxophone in her hand" width="3024" height="2012" fetchpriority="high" decoding="sync">
   <canvas id="scena" aria-hidden="true"></canvas>
   <div class="insieme">
-    <h1 class="marchio" data-luce><img src="../img/logo_v.webp" srcset="../img/logo_v.webp 620w, ../img/logo_soglia.webp 1000w" sizes="(max-aspect-ratio:12/10) 62vw, 28vw" alt="Duo Chiman, saxophone and piano" width="1000" height="849" fetchpriority="high"><i aria-hidden="true"></i></h1>
-    <div class="ingressi"><a class="entra" href="home" data-luce><span>Enter</span></a><a class="verso-app" href="app" data-luce><span>Go to the App</span></a></div>
+    <h1 class="marchio" data-luce><span class="alone"></span><img src="../img/logo_v.webp" srcset="../img/logo_v.webp 620w, ../img/logo_soglia.webp 1000w" sizes="(max-aspect-ratio:12/10) 62vw, 28vw" alt="Duo Chiman, saxophone and piano" width="1000" height="849" fetchpriority="high"><i aria-hidden="true"><b></b><s></s></i></h1>
+    <div class="ingressi"><a class="entra" href="home" data-luce><b></b><span>Enter</span></a><a class="verso-app" href="app" data-luce><b></b><span>Go to the App</span></a></div>
   </div>
   <a class="lingua" href="../" lang="it" hreflang="it" aria-label="IT, versione italiana">IT</a>
   <script>
@@ -41,17 +41,28 @@
     if(alto){const y0=y+h*.875,S=H-y0;bh=Math.max(46,Math.min(64,S*.2));g=Math.max(14,Math.min(38,S*.09));lw=Math.min(W*.62,(S-bh-g-S*.13)*1.178,400);lp=Math.min(W-36,Math.max(lw,306));cb=W/2;su=y0+(S-lw/1.178-g-bh)*.42}
     else{const L=x+w*.14;bh=Math.max(42,Math.min(82,20+H*.051));g=Math.max(16,H*.058);lw=Math.min(L*.64,H*.54,620);lp=Math.max(lw,Math.min(L-32,300));cb=L/2;su=Math.max(H*.04,cy-bh/2-g-lw/1.178)}
     Object.assign(document.getElementById('ferma').style,{left:px(x),top:px(y),width:px(w),height:px(h)});
-    dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g)});e.classList.toggle('alto',alto);
+    dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g),'--fy':px(alto?y+h*.52:H*.52)});e.classList.toggle('alto',alto);
     // per ogni pezzo: dove sta la luce, quanto è lontana, da che parte arriva
-    let lungo=0;const r0=e.getBoundingClientRect();for(const q of e.querySelectorAll('[data-luce]')){const r=q.getBoundingClientRect(),X=cx+r0.left-r.left,Y=cy+r0.top-r.top,dx=X-Math.max(0,Math.min(r.width,X)),dy=Y-Math.max(0,Math.min(r.height,Y)),d=Math.hypot(dx,dy),f=Math.hypot(Math.max(X,r.width-X),Math.max(Y,r.height-Y)),n=Math.hypot(X-r.width/2,Y-r.height/2)||1;lungo=Math.max(lungo,f);dai(q,{'--x':px(X),'--y':px(Y),'--d':px(d),'--e':px(f-d),'--vx':((X-r.width/2)/n).toFixed(3),'--vy':((Y-r.height/2)/n).toFixed(3)})}
-    dai(e,{'--rmax':px(lungo+580)})};
+    const r0=e.getBoundingClientRect();for(const q of e.querySelectorAll('[data-luce]')){const r=q.getBoundingClientRect(),X=cx+r0.left-r.left,Y=cy+r0.top-r.top,dx=X-Math.max(0,Math.min(r.width,X)),dy=Y-Math.max(0,Math.min(r.height,Y)),d=Math.hypot(dx,dy),f=Math.hypot(Math.max(X,r.width-X),Math.max(Y,r.height-Y)),n=Math.hypot(X-r.width/2,Y-r.height/2)||1;dai(q,{'--x':px(X),'--y':px(Y),'--d':px(d),'--e':px(f-d),'--vx':((X-r.width/2)/n).toFixed(3),'--vy':((Y-r.height/2)/n).toFixed(3)})}};
   metti();addEventListener('resize',metti);addEventListener('load',metti);
-  // si parte al buio e si accende tutto un po' alla volta (stile.css); se il 3D non arriva in tempo si accendono lo stesso la foto, il logo e i pulsanti
-  const accendi=da=>{const e=document.getElementById('inizio'),fine=()=>e.classList.remove('buio','accesa');e.style.setProperty('--da',da+'s');e.classList.add('accesa');Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished)).then(fine,fine);setTimeout(fine,Math.max(3.8,4.1+da)*1000)};
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');try{if(sessionStorage.getItem('cassaforte'))e.style.setProperty('--sorge','1.3s')}catch(x){}e.classList.add('buio');if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');accendi(-1.5)},3600)}else accendi(-1.2)}
+  // quando la foto è intera, il logo e i due ingressi escono dalla cassaforte: nascono in miniatura nella luce, vengono avanti voltandosi verso chi guarda e si posano al loro posto.
+  // Posizione e grandezza crescono insieme, come per un oggetto che si avvicina: i fotogrammi si calcolano qui una volta sola, poi il browser li anima da solo. Con «indietro» rientrano da dove sono usciti
+  const liscia=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};let volo=[];
+  const esci=(ms=0,indietro=0)=>{const e=document.getElementById('inizio');if(!indietro&&!e.classList.contains('buio'))return;clearTimeout(window.riserva);e.classList.remove('buio');volo.forEach(a=>a.cancel());volo=[];if(!e.animate)return;
+    const r0=e.getBoundingClientRect(),[x,y,w,h,alto]=posto(r0.width,r0.height),Q=[...e.querySelectorAll('[data-luce]')],R=Q.map(q=>q.getBoundingClientRect()),m=(f,k)=>f(...R.map(r=>r[k])),su=m(Math.min,'top'),giu=m(Math.max,'bottom'),gx=(m(Math.min,'left')+m(Math.max,'right'))/2,gy=(su+giu)/2,
+      ox=r0.left+x+w*.4567-gx,oy=r0.top+y+h*.768-gy,s0=h*.13/(giu-su);
+    volo=Q.flatMap((q,i)=>{const r=R[i],ax=r.left+r.width/2-gx,ay=r.top+r.height/2-gy,tempo={duration:2e3,delay:ms+(alto?[45,0,0]:[0,50,90])[i],fill:'backwards'},K=[];
+      for(let k=0;k<=60;k++){const t=k/60,p=1-(1-t**2.7)**4.6,q=alto?p:p*(.45+.55*p),s=s0+(1-s0)*p,g=(1-liscia(.2,.92,t))*(alto?38:46),c=Math.cos(g/57.2958);
+        K.push({transform:`translate3d(${(ox*(1-p)+ax*(s*(alto?1:c)-1)).toFixed(2)}px,${(oy*(1-q)+ay*(s*(alto?c:1)-1)).toFixed(2)}px,0) perspective(1000px) rotate${alto?'X':'Y'}(${g.toFixed(2)}deg) scale(${s.toFixed(4)})`,opacity:liscia(0,.16,t)})}
+      const luce=(c,a,b)=>q.querySelector(c).animate([{opacity:1},{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0}],tempo);
+      return[q.animate(K,tempo),...i?[luce('b',i>1?.16:.3,i>1?.66:.82)]:[luce('b',.4,.95),luce('.alone',.4,.98),q.querySelector('s').animate([{transform:'translateX(135%)'},{transform:'translateX(-135%)'}],{duration:1150,delay:tempo.delay+1080,fill:'both',easing:'cubic-bezier(.4,0,.3,1)'})]]});
+    if(indietro)volo.forEach(a=>{a.currentTime=a.effect.getComputedTiming().endTime;a.playbackRate=-indietro})};
+  // al buio logo e pulsanti non ci sono ancora. Se il 3D non c'è o non arriva in tempo escono lo stesso, dalla foto ferma, appena la foto si vede
+  const senza3d=()=>{const f=document.getElementById('ferma'),via=()=>esci(800);if(f.complete)via();else{f.addEventListener('load',via);setTimeout(via,2500)}};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');e.classList.add('buio');window.riserva=setTimeout(()=>{document.hidden?document.addEventListener('visibilitychange',()=>window.riserva=setTimeout(esci,9000),{once:true}):esci()},9000);if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');senza3d()},3600)}else senza3d()}
 
   </script>
 </main>
-<script src="../apertura.js?v=e2b29372" defer></script><script type="speculationrules">{"prerender":[{"urls":["home","app"],"eagerness":"moderate"}]}</script>
+<script src="../apertura.js?v=cc04fa10" defer></script><script type="speculationrules">{"prerender":[{"urls":["home","app"],"eagerness":"moderate"}]}</script>
 </body>
 </html>

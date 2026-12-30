@@ -1,8 +1,8 @@
-// La soglia del sito: la cassaforte della foto del disco si apre, e la sua luce accende il logo e i due ingressi (stile.css). La porta è un modello 3D nella stessa prospettiva della foto
+// La soglia del sito: la cassaforte della foto del disco si apre, l'inquadratura si allarga fino alla foto intera e dalla cassaforte escono il logo e i due ingressi (esci, in soglia.js.txt). La porta è un modello 3D nella stessa prospettiva della foto
 // (posizione della macchina fotografica ricavata dagli spigoli della cassaforte); tutto il resto è la foto, illuminata dalla luce che esce.
 {
 const $=i=>document.getElementById(i),c=$('scena'),foto=$('ferma'),eroe=$('inizio'),prova=/[?&]3d\b/.test(location.search);
-const rinuncia=()=>{clearTimeout(window.scade);if(eroe.classList.contains('attesa')){eroe.classList.remove('attesa');accendi(-1.4)}foto.style.visibility='';c.remove()};
+const rinuncia=()=>{clearTimeout(window.scade);if(eroe.classList.contains('attesa')){eroe.classList.remove('attesa')}senza3d();foto.style.visibility='';c.remove()};
 const scena=()=>{
 if(!eroe.classList.contains('attesa')){c.remove();return}
 const g=c.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!prova});
@@ -12,7 +12,7 @@ if(!prova&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(nome)){ri
 
 // ---- 1. la foto e la luce
 const FOTO=`precision highp float;
-uniform vec2 R,M;uniform vec4 P;uniform float T,fase,amb,ape,rag,calma,pul,inte,bag,varco,fondo;uniform sampler2D A,B,D,E;
+uniform vec2 R,M;uniform vec4 P;uniform float T,fase,amb,ape,rag,calma,pul,inte,bag,varco,fondo,dir,getto;uniform sampler2D A,B,D,E;
 const vec4 U=vec4(.3545,.60934,.57275,.95726);const vec2 C=vec2(.4567,.775);const float AS=1.503;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float grana(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5;}
@@ -22,6 +22,8 @@ void main(){
  float f=a>0.?a/3.1416:pow(-a/3.1416,1.5),vent=smoothstep(f-.16,f+.20,ape);
  if(fase>.5){vec2 z=v-vec2(varco,0.);float d=length(z),b=atan(-z.y,-z.x),k=.5+.28*sin(b*5.+T*.30+.6)+.16*sin(b*11.-T*.23)+.10*sin(b*23.+T*.4);
   vec3 o=vec3(1.,.55,.18)*bag*(fase<1.5?exp(-d*d*46.)*.50+exp(-d*4.2)*.17*vent+k*k*k*exp(-d*2.9)*smoothstep(.02,.18,d)*.62*vent:exp(-d*d*26.)*.07+k*k*exp(-d*3.4)*.08*vent);
+  // un raggio più largo accompagna il logo e i pulsanti mentre escono
+  if(getto>0.&&fase<1.5){float q=mod(b-dir+3.14159,6.28319)-3.14159;o+=vec3(1.,.62,.25)*getto*exp(-q*q*7.)*exp(-d*1.7)*smoothstep(.02,.30,d)*(.75+.5*k);}
   gl_FragColor=vec4(o+grana(p)/160.,1.);return;}
  float fuori=smoothstep(0.,.10,u.x)*smoothstep(0.,.14,1.-u.x)*smoothstep(-.01,.03,u.y)*mix(.42+.58*smoothstep(0.,.15,1.-u.y),pow(smoothstep(.005,.235,1.-u.y),1.25),fondo);
  vec2 s=u;s+=M*(texture2D(B,u).b-.42)*vec2(-.0075,-.0055)*calma;s=clamp(s,.001,.999);
@@ -135,18 +137,18 @@ const note=()=>{const c=document.createElement('canvas');c.width=192;c.height=64
  t(28,48);t(90,48);x.beginPath();x.moveTo(97,14);x.bezierCurveTo(99,24,112,27,107,41);x.bezierCurveTo(108,31,101,28,97,27);x.fill();t(146,50);t(170,45);x.beginPath();x.moveTo(151.8,15);x.lineTo(178.3,10);x.lineTo(178.3,17);x.lineTo(151.8,22);x.fill();return c};
 
 // ---- tempi, in secondi
-const RIP=(/[?&]rip=([\d.,]+)/.exec(location.search)||[0,'.84,.54'])[1].split(',').map(Number),FINE=5.2,TH=1.4942,cl=v=>v<0?0:v>1?1:v,S=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},M5=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*t*(t*(t*6-15)+10)};
-let su=0,meta=0,ora=0,W=0,H=0,s=1,B0=[0,0,1,1],mx=0,my=0,tx=0,ty=0,vista=true,pronto=false,passo=1,t0=0,pari=0;
-const misura=()=>{const r=eroe.getBoundingClientRect();W=r.width;H=r.height;s=Math.min(devicePixelRatio||1,2.2,Math.sqrt(2.6e6/(W*H)))*passo;c.width=W*s;c.height=H*s;g.viewport(0,0,c.width,c.height);B0=posto(W,H)};
+const RIP=(/[?&]rip=([\d.,]+)/.exec(location.search)||[0,'.84,.54'])[1].split(',').map(Number),FINE=6.2,ESCE=3.55,VEL=2.4,TH=1.4942,cl=v=>v<0?0:v>1?1:v,S=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},M5=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*t*(t*(t*6-15)+10)};
+let avvio=0,su=0,meta=0,ora=0,W=0,H=0,s=1,B0=[0,0,1,1],mx=0,my=0,tx=0,ty=0,vista=true,pronto=false,passo=1,t0=0,pari=0,prima=0,fretta=0,torna=0,salto=0,dir=0;
+const misura=()=>{const r=eroe.getBoundingClientRect();W=r.width;H=r.height;s=Math.min(devicePixelRatio||1,2.2,Math.sqrt(2.6e6/(W*H)))*passo;c.width=W*s;c.height=H*s;g.viewport(0,0,c.width,c.height);B0=posto(W,H);const q=eroe.querySelector('.insieme').getBoundingClientRect(),[x,y,w,h]=B0;dir=Math.atan2(r.top+y+h*.7335-(q.top+q.bottom)/2,r.left+x+w*.457-(q.left+q.right)/2)};
 const disegna=t=>{
- const a=M5(1.45,3.25,t),th=TH*a,k=1-M5(1.5,3.75,t),fine=S(3.12,3.5,t),calma=S(3.15,4.7,t),[x0,y0,w0,h0,alto]=B0;
+ const a=M5(1.45,3.25,t),th=TH*a,k=1-M5(1.5,3.75,t),fine=S(3.12,3.5,t),calma=S(3.55,5.2,t),onda=S(3.35,4,t)*(1-S(4.3,5.9,t)),[x0,y0,w0,h0,alto]=B0;
  // si parte vicini alla cassaforte, poi si indietreggia fino alla foto intera
- const Z=1+(Math.max(1,(alto?W*.80:Math.min(W*.42,H*.86))/(w0*.171))-1)*k,cx=x0+w0*.457,cy=y0+h0*.7335,fx=cx+(W*(alto?.5:.665)-cx)*k,fy=cy+((alto?y0+h0*.52:H*.52)-cy)*k,P=[(fx-w0*.457*Z)*s,(fy-h0*.7335*Z)*s,w0*Z*s,h0*Z*s];
- const inte=su*.42*calma+S(1.15,1.5,t)*.30+S(1.5,2.7,t)*1.05-S(3.1,4.9,t)*RIP[0]+(.018*Math.sin(t*1.7)+.012*Math.sin(t*2.9))*calma,bag=su*.34*calma+S(1.3,2.5,t)*1.05-S(3.0,4.8,t)*RIP[1],buio=S(.05,.95,t);
+ const Z=1+(Math.max(1,(alto?W*.80:Math.min(W*.42,H*.86))/(w0*.171))-1)*k,cx=x0+w0*.457,cy=y0+h0*.7335,fx=cx+(W*.5-cx)*k,fy=cy+((alto?y0+h0*.52:H*.52)-cy)*k,P=[(fx-w0*.457*Z)*s,(fy-h0*.7335*Z)*s,w0*Z*s,h0*Z*s];
+ const inte=su*.42*calma+S(1.15,1.5,t)*.30+S(1.5,2.7,t)*1.05-S(3.6,5.4,t)*RIP[0]+onda*.40+(.018*Math.sin(t*1.7)+.012*Math.sin(t*2.9))*calma,bag=su*.34*calma+S(1.3,2.5,t)*1.05-S(3.5,5.3,t)*RIP[1]+onda*.42,buio=S(.05,.95,t);
  mx+=(tx-mx)*.06;my+=(ty-my)*.06;{const q=performance.now(),d=Math.min(.1,(q-ora)/1000);ora=q;su+=(meta-su)*(1-Math.exp(-d*(meta>1?7:4)))}
  const com=q=>{g.uniform2f(un(q,'R'),c.width,c.height);g.uniform4f(un(q,'P'),...P);g.uniform2f(un(q,'M'),mx,my)};
  g.disable(g.DEPTH_TEST);g.disable(g.BLEND);
- const piano=f=>{const q=Q[0];usa(q);com(q);g.bindBuffer(g.ARRAY_BUFFER,bT);for(let i=1;i<3;i++)g.disableVertexAttribArray(i);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);f1(q,{T:t,fase:f,amb:.95*buio*(1-S(2.2,3.6,t)),ape:-.14+1.36*Math.pow(a,.9),rag:.16+1.45*S(1.6,3.5,t),calma,pul:1-fine,inte,bag,varco:-.082*1.503*(1-a),fondo:alto?1:0});g.drawArrays(g.TRIANGLES,0,3)};
+ const piano=f=>{const q=Q[0];usa(q);com(q);g.bindBuffer(g.ARRAY_BUFFER,bT);for(let i=1;i<3;i++)g.disableVertexAttribArray(i);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);f1(q,{T:t+salto,fase:f,amb:.95*buio*(1-S(2.2,3.6,t)),ape:-.14+1.36*Math.pow(a,.9),rag:.16+1.45*S(1.6,3.5,t),calma,pul:1-fine,inte,bag,varco:-.082*1.503*(1-a),fondo:alto?1:0,dir,getto:.42*S(ESCE-.1,ESCE+.6,t)*(1-S(ESCE+.75,ESCE+2.2,t))});g.drawArrays(g.TRIANGLES,0,3)};
  piano(0);
  const luce=f=>{if(bag>.004){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_COLOR);piano(f);g.disable(g.BLEND)}};luce(1);
  if(fine<1){const q=Q[1];usa(q);com(q);g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);g.bindBuffer(g.ARRAY_BUFFER,bP);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,bI);[[3,0],[3,12],[1,24]].forEach(([n,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,28,o)});
@@ -154,22 +156,25 @@ const disegna=t=>{
   if(fine>0){g.colorMask(false,false,false,false);g.drawElements(g.TRIANGLES,I.length,g.UNSIGNED_SHORT,0);g.colorMask(true,true,true,true);g.depthFunc(g.EQUAL);g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)}
   g.drawElements(g.TRIANGLES,I.length,g.UNSIGNED_SHORT,0);g.depthFunc(g.LESS);g.disable(g.DEPTH_TEST)}
  luce(2);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_COLOR);
- if(t>1.5){const q=Q[2];usa(q);com(q);g.bindBuffer(g.ARRAY_BUFFER,bN);for(let i=1;i<3;i++)g.disableVertexAttribArray(i);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,0,0);f1(q,{T:t+40,dal:41.7,forza:S(1.7,2.6,t)*(1-.25*calma)});g.drawArrays(g.POINTS,0,NP)}
+ if(t>1.5){const q=Q[2];usa(q);com(q);g.bindBuffer(g.ARRAY_BUFFER,bN);for(let i=1;i<3;i++)g.disableVertexAttribArray(i);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,0,0);f1(q,{T:t+40+salto,dal:41.7,forza:S(1.7,2.6,t)*(1-.25*calma)});g.drawArrays(g.POINTS,0,NP)}
 };
 // quanto costa un fotogramma: prima due a vuoto, perché il primo disegno prepara anche i programmi della scheda
 const costo=()=>{const px=new Uint8Array(4),fine=()=>g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);disegna(2);fine();disegna(3.3);fine();const a=performance.now();for(let i=0;i<4;i++)disegna(2+i*.4);fine();return(performance.now()-a)/4};
-const giro=n=>{if(!vista||!pronto)return;requestAnimationFrame(giro);const t=(n-t0)/1000;
- if(t>FINE+.4&&meta<2&&(pari^=1))return;disegna(Math.max(0,t))};
+const giro=n=>{if(!vista||!pronto)return;requestAnimationFrame(giro);if(!t0)t0=n-avvio;const d=Math.min(60,n-(prima||n));prima=n;
+ // un tocco durante l'apertura la affretta; un tocco sulla cassaforte riavvolge tutto fino alla porta chiusa, e si ricomincia
+ if(torna)t0+=d*(1+VEL);else if(fretta&&n-t0<ESCE*1000)t0-=d*2.2;const t=Math.max(0,(n-t0)/1000);
+ if(torna){if(t<ESCE)eroe.classList.add('buio');if(t<1.3)torna=0}else if(t>=ESCE)esci();
+ if(t>FINE+.4&&meta<2&&(pari^=1))return;disegna(t)};
 Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addEventListener('load',()=>o(foto));foto.addEventListener('error',n)}),...['rilievo-disco','cassa','cassa-luce','porta'].map(n=>carica(`${document.documentElement.dataset.radice||''}img/${n}.webp`))]).then(([a,b,d,e,f])=>{
  for(const q of Q)if(!g.getProgramParameter(q.p,g.LINK_STATUS)){console.error(g.getShaderInfoLog(q.a),g.getShaderInfoLog(q.b),g.getProgramInfoLog(q.p));throw 0}
  g.pixelStorei(g.UNPACK_ALIGNMENT,1);if(!eroe.classList.contains('attesa')){c.remove();return}
  [a,b,d,e,f].forEach((i,n)=>tela(n,i,n===4));tela(5,vernice(),true,g.RGBA);tela(6,note());
  usa(Q[0]);i1(Q[0],{A:0,B:1,D:2,E:3});usa(Q[1]);i1(Q[1],{F:4,G:5,E:3});usa(Q[2]);i1(Q[2],{S:6});misura();
- if(prova&&/[?&]t=/.test(location.search)){const t=+/[?&]t=([\d.]+)/.exec(location.search)[1];clearTimeout(window.scade);disegna(t);c.classList.add('viva');accendi(0);window.fermo3d=disegna;return}
+ if(prova&&/[?&]t=/.test(location.search)){const t=+/[?&]t=([\d.]+)/.exec(location.search)[1];clearTimeout(window.scade);disegna(t);c.classList.add('viva');esci();volo.forEach(a=>{a.pause();a.currentTime=Math.max(0,t-ESCE)*1000});if(t<ESCE)eroe.classList.add('buio');window.fermo3d=disegna;return}
  const ms=costo();if(!prova&&ms>60){rinuncia();return}if(ms>13){passo=Math.max(.5,Math.sqrt(12/ms));misura()}
  // la prima volta si vede tutta l'apertura; poi, nella stessa visita, solo la luce che si alza
  let vistaPrima=false;try{vistaPrima=sessionStorage.getItem('cassaforte')==='1';sessionStorage.setItem('cassaforte','1')}catch(e){}
- pronto=true;t0=performance.now()-(vistaPrima?2550:0);accendi(vistaPrima?-1.25:0);c.classList.add('viva');requestAnimationFrame(giro);clearTimeout(window.scade);setTimeout(()=>{if(!eroe.classList.contains('va'))foto.style.visibility='hidden';eroe.classList.remove('attesa')},900);
+ pronto=true;avvio=vistaPrima?2550:0;c.classList.add('viva');requestAnimationFrame(giro);clearTimeout(window.scade);setTimeout(()=>{if(!eroe.classList.contains('va'))foto.style.visibility='hidden';eroe.classList.remove('attesa')},900);
  addEventListener('resize',misura);
  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});
  new IntersectionObserver(v=>{const p=vista;vista=v[0].isIntersecting;if(vista&&!p)requestAnimationFrame(giro)}).observe(c);
@@ -177,7 +182,8 @@ Promise.all([foto.complete&&foto.naturalWidth?foto:new Promise((o,n)=>{foto.addE
  addEventListener('pageshow',e=>{if(e.persisted)meta=0});
  // un tocco sulla cassaforte la fa riaprire
  const sopra=e=>{const r=eroe.getBoundingClientRect(),u=(e.clientX-r.left-B0[0])/B0[2],v=(e.clientY-r.top-B0[1])/B0[3];return u>.365&&u<.55&&v>.61&&v<.86&&!e.target.closest('a')};
- eroe.addEventListener('pointermove',e=>{eroe.style.cursor=sopra(e)?'pointer':''});eroe.addEventListener('click',e=>{if(sopra(e)&&performance.now()-t0>FINE*1000)t0=performance.now()});
+ eroe.addEventListener('pointermove',e=>{eroe.style.cursor=sopra(e)?'pointer':''});eroe.addEventListener('click',e=>{const n=performance.now(),t=(n-t0)/1000,q=ESCE+2.15;if(sopra(e)&&t>FINE&&!torna){torna=1;fretta=0;salto+=t-q;t0=n-q*1000;prima=n;esci(0,VEL)}});
+ for(const k of['pointerdown','keydown','wheel'])addEventListener(k,()=>fretta=1,{passive:true});
 }).catch(rinuncia);
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();pronto=false;rinuncia()});
 };
@@ -186,5 +192,5 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',scena):scena
 for(const a of eroe.querySelectorAll('.ingressi a')){
  a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();a.style.setProperty('--px',e.clientX-r.left+'px');a.style.setProperty('--py',e.clientY-r.top+'px')});
  a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.preventDefault();if(eroe.classList.contains('va'))return;foto.style.visibility='';eroe.classList.remove('attesa');eroe.classList.add('va',a.matches('.verso-app')?'va-app':'va-sito');setTimeout(()=>location.href=a.href,540)})}
-addEventListener('pageshow',e=>{eroe.classList.remove('va','va-app','va-sito');if(e.persisted&&c.isConnected)foto.style.visibility='hidden'});
+addEventListener('pageshow',e=>{eroe.classList.remove('va','va-app','va-sito');if(e.persisted&&c.isConnected)setTimeout(()=>{if(!eroe.classList.contains('va'))foto.style.visibility='hidden'},500)});
 }
