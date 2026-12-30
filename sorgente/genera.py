@@ -1,9 +1,11 @@
-# Genera le pagine del sito. Uso: python3 genera.py <cartella> [--online] [--html]
-#   --online toglie il divieto ai motori di ricerca; --html mette .html nei collegamenti (per l'anteprima fuori da GitHub)
+# Genera le pagine del sito. Uso: python3 genera.py <cartella> [--online | --anteprima] [--html]
+#   --online: il sito vero, su duochiman.com (visibile ai motori di ricerca). --anteprima: la copia da mostrare a Marco prima di pubblicare, nascosta ai motori di ricerca e con un cartellino. Di solito lo chiama pubblica.sh
+#   --html mette .html nei collegamenti (per guardare le pagine fuori da GitHub)
 import sys,re,json,shutil,pathlib,html
-D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; HTML='--html' in sys.argv; Q=pathlib.Path(__file__).parent
+D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; PROVA='--anteprima' in sys.argv; HTML='--html' in sys.argv; Q=pathlib.Path(__file__).parent
 SITO='https://duochiman.com'
-NO='' if ONLINE else '<!-- da togliere il giorno in cui il sito va su duochiman.com -->\n<meta name="robots" content="noindex">\n'
+NO='' if ONLINE else '<!-- copia di prova: non va nei motori di ricerca -->\n<meta name="robots" content="noindex">\n'
+CARTELLINO='<div style="position:fixed;left:8px;bottom:8px;z-index:999;padding:3px 9px;border-radius:99px;background:#62161a;color:#f5efe4;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.04em;opacity:.85;pointer-events:none" aria-hidden="true">Anteprima</div>\n' if PROVA else ''   # per non confondere l'anteprima con il sito vero, soprattutto sul telefono, dove l'indirizzo si vede a meta'
 VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('discografia','Discografia'),('concerti','Concerti'),('media','Media'),('app','L’App'),('contacts','Contatti')]
 RETI='<a class="tasto" href="https://www.instagram.com/duochiman">Instagram</a><a class="tasto" href="https://www.youtube.com/@duochiman">YouTube</a><a class="tasto" href="https://www.facebook.com/share/1D6CiiQRPR/">Facebook</a>'
 INVITO='<section class="invito"><div class="largo sale"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>'
@@ -90,7 +92,7 @@ def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None,og='anteprima',
 {testa}{ld}</head>
 <body>
 {interno}
-</body>
+{CARTELLINO}</body>
 </html>
 '''
     if HTML: t=re.sub(r'href="('+'|'.join(k for k in SLUG if k!='index')+r')(#[\w-]+)?"',lambda m:f'href="{m[1]}.html{m[2] or ""}"',t)
@@ -449,7 +451,7 @@ corpo='''
 </div></main>
 '''
 pagina('privacy-policy','Privacy | Duo Chiman','Informativa sulla privacy del sito del Duo Chiman: nessun cookie, nessuna statistica sulle visite, nessun modulo.',corpo)
-def rimanda(nome,dove,sotto=''): (D/f'{nome}.html').write_text(f'<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Duo Chiman</title>\n<meta http-equiv="refresh" content="0;url={dove}"><link rel="canonical" href="{SITO}/{sotto}{"" if dove=="./" else dove}">\n</head><body><a href="{dove}">Vai alla pagina</a></body></html>\n',encoding='utf-8')
+def rimanda(nome,dove,sotto=''): (D/f'{nome}.html').write_text(f'<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Duo Chiman</title>\n{NO}<meta http-equiv="refresh" content="0;url={dove}"><link rel="canonical" href="{SITO}/{sotto}{"" if dove=="./" else dove}">\n</head><body><a href="{dove}">Vai alla pagina</a></body></html>\n',encoding='utf-8')
 rimanda('cookie-policy','privacy-policy'); rimanda('disco','discografia'); rimanda('en/stolen-voices','discography','en/')
 (D/'404.html').write_text('''<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pagina non trovata | Duo Chiman</title>
@@ -465,5 +467,7 @@ for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js
 if (Q/'film').is_dir(): shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')   # nell'archivio i fotogrammi stanno già in film/
 (D/'nastro').mkdir(exist_ok=True)
 for f in (Q/'nastro').iterdir(): shutil.copy(f,D/'nastro'/f.name)
+if PROVA:
+    for f in ('sitemap.xml','robots.txt','404.html','CNAME',GOOGLE): (D/f).unlink(missing_ok=True)   # questi file valgono solo nella radice del sito vero
 if MANCA: print('DA TRADURRE:',*[f'{d}: {k}' for k,d in MANCA.items()],sep='\n  ')
 print('pagine:',sorted(p.name for p in D.glob('*.html')))
