@@ -9,7 +9,7 @@ if(cv&&!matchMedia('(prefers-reduced-motion:reduce)').matches){window.filmato=tr
  // niente filmato: si torna ai fotogrammi, che seguono lo scorrimento
  const ripiega=()=>{if(resa)return;resa=true;vista=false;v.pause();v.remove();cv.hidden=false;window.film(cv)};
  const parti=q=>{if(q-chiesto<400)return;chiesto=q;const p=v.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError'||e.name==='NotSupportedError')ripiega()})};
- const nasce=()=>{if(nata)return;nata=true;v.poster=nome+'.webp';v.src=nome+'.mp4';v.addEventListener('error',ripiega);v.addEventListener('loadedmetadata',()=>{if(v.duration>1)DUR=v.duration});cv.hidden=true;cv.after(v);const i=new Image;i.onload=i.onerror=()=>v.classList.add('su');i.src=v.poster;v.load()};
+ const nasce=()=>{if(nata)return;nata=true;v.poster=nome+'.webp';v.src=nome+'.mp4?'+(d.ver||'');v.addEventListener('error',ripiega);v.addEventListener('loadedmetadata',()=>{if(v.duration>1)DUR=v.duration});cv.hidden=true;cv.after(v);const i=new Image;i.onload=i.onerror=()=>v.classList.add('su');i.src=v.poster;v.load()};
  const passo=q=>{gira=0;if(resa)return;const dt=Math.min(.05,(q-prima)/1000||.016);prima=q;const r=box.getBoundingClientRect(),A=innerHeight,z=r.height-A,s=z>4?cl(-r.top/z):0,y=scrollY;
   // si riavvolge solo se si torna su davvero, non per un dito che trema
   if(su){alto=Math.min(alto,y);if(y>alto+12){su=false;giu=y}}else{giu=Math.max(giu,y);if(y<giu-60){su=true;alto=y}}
