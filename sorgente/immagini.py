@@ -12,12 +12,12 @@ def salva(im,nome,lato_w=None,lato_h=None,q=82):
     p=D/(nome+'.webp'); im.save(p,quality=q,method=6); print(f'{nome:22s} {im.width}x{im.height} {p.stat().st_size/1024:6.0f} KB'); return im
 # --- foto delle pagine: nome, foto, taglio (sinistra, alto, destra, basso), larghezza
 P=[('fronte','D_FRONTE_DEFINITIVA',(0,0,1,1),1900),('fronte-q','D_FRONTE_DEFINITIVA',(.125,.03,.815,1),1000),
-('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),('cassaforte-q','D_RETRO',(.085,.04,.535,.684),1000),
+('cassaforte','D_RETRO',(.10,.10,.525,.665),1000),('prog-oro','D_RETRO',(0,.15,.556,.62),1240),
 ('porta-oro','D_RETRO',(.075,.135,.545,.70),1240),('blu','D_INTERNO',(0,.045,1,.932),1000),
 ('nero','D_INTERNO_NERO_2',(0,0,1,1),1900),('nero-v','D_INTERNO_NERO',(0,.05,1,.883),900),
 ('sorriso','D_INTERNO_2',(0,.04,1,.90),1200),('sorriso-v','D_INTERNO_2',(.03,.115,1,.923),900),
 ('due-sax','D_INTERNO_SINGOLO_2',(0,0,1,1),1500),
-('fogli','B_A_0855_Migliorata',(0,0,1,1),1900),('fogli-q','B_A_0855_Migliorata',(.17,.02,.85,1),1000),
+('fogli','B_A_0855_Migliorata',(0,0,1,1),1900),('fogli-q','B_A_0855_Migliorata',(.17,.02,.85,1),1000),('prog-fogli','B_A_0855_Migliorata',(.035,.035,.965,.821),1240),
 ('sopra','L_09352',(0,0,1,1),1900),('sopra-v','L_09346',(0,.03,1,.863),900),
 ('alto','L_09086',(.105,.045,.875,1),1300),
 ('applausi','L_09487',(.265,.12,.734,1),938),

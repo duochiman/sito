@@ -231,8 +231,8 @@ corpo=f'''
 <section class="progetti" id="progetti"><div class="largo">
   <h2 class="sale">Programmi da concerto</h2>
   <div class="carte">
-    <article class="carta tre sale"><img src="img/cassaforte-q.webp" alt="Un violino e un flauto in miniatura, illuminati d’oro dentro la cassaforte" {mis('cassaforte-q')} loading="lazy"><div><h3><a href="progetti#metamorfosi-sonore">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e quella in Re maggiore op. 94 di Sergej Prokofiev, per sax soprano.</p></div></article>
-    <article class="carta tre sale"><img src="img/fogli-q.webp" alt="Camilla e Marco lanciano verso chi guarda i fogli di una partitura" {mis('fogli-q')} loading="lazy"><div><h3><a href="progetti#reflects-francais">Reflects Français<br><em>dal Sogno alla Danza</em></a></h3><p>Il programma più virtuoso: «Nuée ardente» di Vincent David, la «Sonata à la manière de Francis Poulenc» di Wijnand van Klaveren e una trascrizione ardita, «Le Bœuf sur le toit» di Darius Milhaud.</p></div></article>
+    <article class="carta tre sale"><img src="img/prog-oro.webp" alt="Un violino e un flauto in miniatura, illuminati d’oro dentro la cassaforte" {mis('prog-oro')} loading="lazy"><div><h3><a href="progetti#metamorfosi-sonore">{MET}</a></h3><p>Due celebri sonate trascritte dal duo: quella in La maggiore di César Franck, per sax contralto, e quella in Re maggiore op. 94 di Sergej Prokofiev, per sax soprano.</p></div></article>
+    <article class="carta tre sale"><img src="img/prog-fogli.webp" alt="Camilla e Marco lanciano verso chi guarda i fogli di una partitura" {mis('prog-fogli')} loading="lazy"><div><h3><a href="progetti#reflects-francais">Reflects Français<br><em>dal Sogno alla Danza</em></a></h3><p>Il programma più virtuoso: «Nuée ardente» di Vincent David, la «Sonata à la manière de Francis Poulenc» di Wijnand van Klaveren e una trascrizione ardita, «Le Bœuf sur le toit» di Darius Milhaud.</p></div></article>
   </div>
 </div></section>
 <section class="concerti" id="concerti"><div class="largo">

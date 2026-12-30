@@ -16,7 +16,7 @@
 <link rel="icon" href="../img/icona-48.png" type="image/png"><link rel="apple-touch-icon" href="../img/icona-180.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="font" type="font/woff2" href="../font/fraunces.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="../font/inter.woff2" crossorigin>
-<link rel="stylesheet" href="../stile.css?v=4c8a606a">
+<link rel="stylesheet" href="../stile.css?v=edbe49dd">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "@id": "https://duochiman.com/#duo", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/", "email": "duochiman@gmail.com", "image": "https://duochiman.com/img/anteprima.jpg", "logo": "https://duochiman.com/img/icona-512.png", "description": "Saxophone and piano duo formed by Marco Mancini and Camilla Chiga.", "genre": ["Classical music", "Chamber music"], "award": ["Absolute First Prize, International Chamber Music Competition of Magliano Sabina, 2026", "Absolute First Prize, “Don Vincenzo Vitti” International Music Competition, Castellana Grotte, 2026"], "member": [{"@type": "Person", "name": "Marco Mancini", "description": "Saxophone"}, {"@type": "Person", "name": "Camilla Chiga", "description": "Piano"}], "sameAs": ["https://www.instagram.com/duochiman", "https://www.youtube.com/@duochiman", "https://www.facebook.com/share/1D6CiiQRPR/"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/"}</script>
@@ -44,11 +44,11 @@
     dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g)});e.classList.toggle('alto',alto);
     // per ogni pezzo: dove sta la luce, quanto è lontana, da che parte arriva
     let lungo=0;const r0=e.getBoundingClientRect();for(const q of e.querySelectorAll('[data-luce]')){const r=q.getBoundingClientRect(),X=cx+r0.left-r.left,Y=cy+r0.top-r.top,dx=X-Math.max(0,Math.min(r.width,X)),dy=Y-Math.max(0,Math.min(r.height,Y)),d=Math.hypot(dx,dy),f=Math.hypot(Math.max(X,r.width-X),Math.max(Y,r.height-Y)),n=Math.hypot(X-r.width/2,Y-r.height/2)||1;lungo=Math.max(lungo,f);dai(q,{'--x':px(X),'--y':px(Y),'--d':px(d),'--e':px(f-d),'--vx':((X-r.width/2)/n).toFixed(3),'--vy':((Y-r.height/2)/n).toFixed(3)})}
-    dai(e,{'--rmax':px(lungo+300)})};
+    dai(e,{'--rmax':px(lungo+580)})};
   metti();addEventListener('resize',metti);addEventListener('load',metti);
-  // si parte al buio: se il 3D non arriva in tempo si accendono la foto, il logo e i pulsanti
-  const accendi=da=>{const e=document.getElementById('inizio');e.style.setProperty('--da',da+'s');e.addEventListener('animationend',v=>{if(v.animationName==='fronte')e.classList.remove('buio','accesa')});e.classList.add('accesa');setTimeout(()=>e.classList.remove('buio','accesa'),(3.7+da)*1000)};
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');e.classList.add('buio');if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');accendi(-1.5)},3600)}else accendi(-1.2)}
+  // si parte al buio e si accende tutto un po' alla volta (stile.css); se il 3D non arriva in tempo si accendono lo stesso la foto, il logo e i pulsanti
+  const accendi=da=>{const e=document.getElementById('inizio'),fine=()=>e.classList.remove('buio','accesa');e.style.setProperty('--da',da+'s');e.classList.add('accesa');Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished)).then(fine,fine);setTimeout(fine,Math.max(3.8,4.1+da)*1000)};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');try{if(sessionStorage.getItem('cassaforte'))e.style.setProperty('--sorge','1.3s')}catch(x){}e.classList.add('buio');if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');accendi(-1.5)},3600)}else accendi(-1.2)}
 
   </script>
 </main>
