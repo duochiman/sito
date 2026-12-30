@@ -9,7 +9,7 @@ RETI='<a class="tasto" href="https://www.instagram.com/duochiman">Instagram</a><
 INVITO='<section class="invito"><div class="largo sale"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>'
 # GitHub tiene i file in memoria dieci minuti: il numero dopo ?v= cambia quando cambia il file, così nessuno vede pezzi vecchi e nuovi insieme
 import hashlib
-V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','nastro/partitura.js','nastro/nastro.js')}
+V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js','nastro/partitura.js','nastro/nastro.js')}
 # dalla soglia si entra senza stacco: dove il browser lo sa fare la foto resta ferma e cambia solo quello che c'è intorno
 PASSA='<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>\n'
 def ico(n):
@@ -37,7 +37,7 @@ def tr_dati(v):
     if isinstance(v,dict): return {k:(w if k in ('@id','@type','@context','url','image','logo','sameAs','email','d','startDate') else tr_dati(w)) for k,w in v.items()}
     return [tr_dati(w) for w in v] if isinstance(v,list) else tr(v,avvisa=False) if isinstance(v,str) else v
 def su(t):   # gli indirizzi dei file, visti da una cartella più in basso
-    t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|film/|stile\.css|sito\.js|apertura\.js|nuvola\.js|corde\.js|nastro/)',r'\1../\2',t); return re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
+    t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|film/|stile\.css|sito\.js|apertura\.js|nuvola\.js|corde\.js|filmato\.js|nastro/)',r'\1../\2',t); return re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
 def inglese(t,nome):
     def tag(m):
         g=m[0]
@@ -111,10 +111,10 @@ def testata(titolo,testo,img,tel,alt,f='50% 40%',m='50% 30%',larga='74%',classe=
     return f'<header class="testata{" "+classe if classe else ""}" style="--l:{larga}">'+quadro(img,tel,alt,f'fetchpriority="high" style="--f:{f};--m:{m}"')+f'<div class="largo"><h1>{titolo}</h1>{testo if testo.startswith("<") or not testo else "<p>"+testo+"</p>"}</div></header>'
 
 # scene calcolate prima: una cartella di fotogrammi numerati, in film/
-def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,fondo=False):   # fondo: c'è anche la profondità di ogni fotogramma, e corde.js disegna le posizioni intermedie
+def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=False,fondo=False,video=False):   # fondo: c'è anche la profondità di ogni fotogramma, e corde.js disegna le posizioni intermedie; video: c'è un filmato a 60 immagini al secondo (filmato.mp4, filmato-v.mp4), e lo guida filmato.js
     from PIL import Image
     c=f'film/{n}'; b=(Q if (Q/c).is_dir() else D)/c; N=len(list(b.glob('[0-9]*.webp'))); posa=posa if posa>=0 else N-1; w,h=Image.open(b/f'{posa:03d}.webp').size; v=b.parent/(b.name+'-v'); tel=f' data-tel="{c}-v" data-ntel="{len(list(v.glob("[0-9]*.webp")))}"' if v.is_dir() and not mano else ''
-    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{' data-fondo' if fondo else ""} aria-hidden="true"></canvas></div></section>\n'
+    return f'<section class="film{" mano" if mano else ""}"{f' style="--giro:{giro}"' if giro else ""}><div class="tenuto"><img class="posa" src="{c}/{posa:03d}.webp" alt="{alt}" width="{w}" height="{h}" {'fetchpriority="high"' if prima else 'loading="lazy"'}><canvas data-film="{c}" data-n="{N}"{tel}{' data-guida="mano"' if mano else ""} data-cop="{cop}"{f' data-vede="{vede}"' if vede else ""}{' data-cala="1"' if cala else ""}{' data-fondo' if fondo else ""}{f' data-video="{c}/filmato"' if video else ""} aria-hidden="true"></canvas></div></section>\n'
 
 # ---------------------------------------------------------------- concerti
 CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monteroni di Lecce','IX stagione concertistica «Opera Prima», organizzata dall’omonima associazione musicale di Arnesano'),
@@ -314,7 +314,7 @@ corpo=f'''<header class="dittico"><div class="largo"><h1>Progetti</h1></div>
 <div class="capitoli" role="navigation" aria-label="I due progetti"><div class="largo"><a href="#metamorfosi-sonore">Metamorfosi Sonore</a><a href="#reflects-francais">Reflects Français</a></div></div>
 <div class="capitolo" id="metamorfosi-sonore">
 <header class="testata programma-foto" style="--l:min(70%,1229px)">{quadro('fronte','fronte-q','Marco apre una piccola cassaforte con dentro strumenti in miniatura, Camilla lo guarda con il sax soprano in mano','loading="lazy" style="--f:0% 40%;--m:50% 0"')}<div class="largo"><h2 class="met">{MET}</h2><p>Il progetto di punta del duo, che lo accompagna sin dalle origini: due celebri sonate del repertorio violinistico e flautistico riproposte per saxofono e pianoforte</p></div></header>
-{film('metamorfosi','Un violino diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto',-1,giro='380vh')}<section class="fascia sonate"><div class="largo">
+{film('metamorfosi','Un violino diventa d’oro, l’oro si stacca in foglie e lascia la campana di un sax contralto',-1,giro='175vh',video=True)}<section class="fascia sonate"><div class="largo">
   <h3 class="sale">Le due sonate</h3>
   <ul class="opere affiancate">
     <li class="sale">{lett('kdwel25pLCs','video-franck','Guarda il video: Sonata di César Franck, estratto del III movimento')}<div><span class="chi">César Franck</span><span class="cosa">Sonata in La maggiore per violino e pianoforte<span>Versione per saxofono contralto e pianoforte, trascritta dal duo. Nel video, un estratto del III movimento.</span></span></div></li>
@@ -335,7 +335,7 @@ corpo=f'''<header class="dittico"><div class="largo"><h1>Progetti</h1></div>
 {NUEE}</div>
 {INVITO}{LUCE}
 '''
-pagina('progetti','Progetti: Metamorfosi Sonore e Reflects Français | Duo Chiman','I programmi da concerto del Duo Chiman: Metamorfosi Sonore, con le sonate di Franck e Prokofiev trascritte per sax e pianoforte, e Reflects Français.',corpo,[],f'\n<script src="nuvola.js?v={V["nuvola.js"]}" defer></script>',foto=('porta-oro','porta-oro'))
+pagina('progetti','Progetti: Metamorfosi Sonore e Reflects Français | Duo Chiman','I programmi da concerto del Duo Chiman: Metamorfosi Sonore, con le sonate di Franck e Prokofiev trascritte per sax e pianoforte, e Reflects Français.',corpo,[],f'\n<script src="nuvola.js?v={V["nuvola.js"]}" defer></script>',foto=('porta-oro','porta-oro'),testa=f'<script src="filmato.js?v={V["filmato.js"]}" defer></script>\n')
 
 
 # ---------------------------------------------------------------- il disco (durate, crediti e strumenti dal booklet, C01279)
@@ -455,9 +455,10 @@ rimanda('cookie-policy','privacy-policy'); rimanda('disco','discografia'); riman
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:start;gap:26px;padding:8vw;background:#090807;color:#f5efe4;font:18px/1.6 system-ui,sans-serif}h1{font:400 clamp(40px,7vw,96px)/1 Georgia,serif;margin:0}a{color:#dcb871}</style></head>
 <body><h1>Questa pagina non c’è</h1><p>Forse ha cambiato indirizzo. <a href="https://duochiman.com/">Vai al sito del Duo Chiman</a></p></body></html>
 ''',encoding='utf-8')
-(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-29</lastmod></url>\n' for p in ('','home','chi-siamo','progetti','discografia','concerti','media','app','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
+(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-30</lastmod></url>\n' for p in ('','home','chi-siamo','progetti','discografia','concerti','media','app','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
+if ONLINE: (D/'CNAME').write_text('duochiman.com\n')   # dice a GitHub qual è l'indirizzo vero del sito: se manca, duochiman.com smette di funzionare
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
-for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js'): shutil.copy(Q/f,D/f)
+for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js'): shutil.copy(Q/f,D/f)
 if (Q/'film').is_dir(): shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')   # nell'archivio i fotogrammi stanno già in film/
 (D/'nastro').mkdir(exist_ok=True)
 for f in (Q/'nastro').iterdir(): shutil.copy(f,D/'nastro'/f.name)

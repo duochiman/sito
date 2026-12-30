@@ -39,7 +39,7 @@ const film=window.film=cv=>{const d=cv.dataset,tel=d.tel&&innerWidth<innerHeight
  const passo=q=>{gira=0;const dt=Math.min(.05,(q-prima)/1000||.016);prima=q;if(mano){if(q-tocco>2600)v=.5-.5*Math.cos(q*.00042)}else{const r=box.getBoundingClientRect(),g=r.height-innerHeight;v=g>4?Math.max(0,Math.min(1,-r.top/g)):0}const w=!mano&&Math.abs(v-x)<.56/(N-1)?Math.round(v*(N-1))/(N-1):v;x+=(w-x)*(1-Math.exp(-dt*(mano?6:9)));disegna(x);if(vista)gira=requestAnimationFrame(passo)};
  if(mano)box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));tocco=performance.now()});
  let partito=false;new IntersectionObserver(e=>{if(e[0].isIntersecting&&!partito){partito=true;for(let k=0;k<5;k++)carica()}},{rootMargin:'140% 0px'}).observe(box);new IntersectionObserver(e=>{vista=e[0].isIntersecting;if(vista&&!gira)gira=requestAnimationFrame(passo)}).observe(box)};
-if(!fermo)tutti('canvas[data-film]').forEach(cv=>{if(!(window.corde&&'fondo' in cv.dataset))film(cv)});   // il pianoforte lo disegna corde.js
+if(!fermo)tutti('canvas[data-film]').forEach(cv=>{if(!(window.corde&&'fondo' in cv.dataset||window.filmato&&'video' in cv.dataset))film(cv)});   // il pianoforte lo disegna corde.js, la metamorfosi la guida filmato.js
 // la schermata dell'app si alza scorrendo
 const schermo=$('schermo');if(schermo){const alza=()=>{const r=schermo.getBoundingClientRect();schermo.style.setProperty('--giu',Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.75))).toFixed(3))};addEventListener('scroll',alza,{passive:true});alza()}
 // i video di YouTube si caricano solo quando si aprono
