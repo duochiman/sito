@@ -1,9 +1,0 @@
-Dentro il pianoforte: come si rifanno i file di film/pianoforte e film/pianoforte-v
-
-1. film_piano2.py (in prove-3d/) calcola i fotogrammi veri: 0, 2, 4 ... 74, 75 su 76. Orizzontali 1120x630, verticali 540x960 con VERT=1.
-2. fondo_piano.py calcola, per gli stessi fotogrammi, la posizione nello spazio di ogni pixel e la macchina da presa (3 secondi l'uno).
-3. fascia_piano.py fa lo stesso in cinque istanti per le corde che vibrano, che nel fotogramma sono una fascia sfumata.
-4. impacchetta.py o|v cartella [qualita'] scrive i 39 .webp e fondo.webp, l'atlante della profondita' (radice quadrata dell'inverso della distanza, da .6 a 3.8). Dentro: i vuoti neri fra le corde si muovono con le corde, la profondita' sfuma dove l'immagine e' fuori fuoco (morbida.c), e nelle zone molto sfocate si toglie il disegno falso lasciato dal filtro del rumore (pulisci.py).
-Qualita' usate: 88 l'orizzontale, 80 la verticale.
-corde.js rifa' i conti della macchina da presa di film_piano2.py: se cambia il percorso va cambiato in tutti e due.
-sim.py controlla che i conti siano uguali; interp.py e' la prova a tavolino del disegno intermedio.

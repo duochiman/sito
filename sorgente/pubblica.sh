@@ -4,7 +4,7 @@
 #   bash sorgente/pubblica.sh approva "che cosa cambia"     dopo il si' di Marco: l'anteprima diventa il sito vero e la cartella sparisce
 #   bash sorgente/pubblica.sh scarta                        toglie l'anteprima e lascia il sito vero com'e'
 #   bash sorgente/pubblica.sh diretto "che cosa cambia"     solo per file tecnici che chi visita non vede: rigenera il sito vero da sorgente/
-# Come si lavora: la prima volta «anteprima» copia tutto il sito in anteprima/. Da li' in poi si modificano anteprima/sorgente/ (e, se servono, anteprima/img, film, video, font) e si rilancia «anteprima».
+# Come si lavora: la prima volta «anteprima» copia tutto il sito in anteprima/ e si ferma. Poi si modificano anteprima/sorgente/ (e, se servono, anteprima/img, film, video, font) e si rilancia «anteprima».
 # L'anteprima e' nascosta ai motori di ricerca, ma non e' segreta: chi ha l'indirizzo la vede.
 main(){
 set -e; cd "$(git rev-parse --show-toplevel)"; local MODO=$1 MSG=$2 A=anteprima PARTI="sorgente img film video font" d T i r
@@ -16,7 +16,7 @@ genera(){ local o; o=$(python3 "$@") || { echo "$o"; echo "le pagine non sono st
 git fetch -q origin main; if ! git merge-base --is-ancestor origin/main HEAD; then echo "L'archivio in linea e' piu' avanti di questa copia: prima «git pull»."; return 1; fi
 case "$MODO" in
  anteprima) [ -n "$MSG" ] || { echo "manca la descrizione"; return 1; }
-  if [ ! -d $A/sorgente ]; then rm -rf $A; mkdir $A; cp -r $PARTI $A/; git rev-parse HEAD > $A/nata-da.txt; echo "creata $A/: le modifiche si fanno in $A/sorgente/"; fi
+  if [ ! -d $A/sorgente ]; then rm -rf $A; mkdir $A; cp -r $PARTI $A/; git rev-parse HEAD > $A/nata-da.txt; echo "creata $A/: fai le modifiche in $A/sorgente/ e rilancia questo comando"; return 0; fi
   genera $A/sorgente/genera.py $A --anteprima || [ $? = 2 ]; manda "Anteprima: $MSG"; echo "https://duochiman.com/anteprima/";;
  approva) [ -n "$MSG" ] || { echo "manca la descrizione"; return 1; }; [ -d $A/sorgente ] || { echo "non c'e' nessuna anteprima da approvare"; return 1; }
   if ! git diff --quiet "$(cat $A/nata-da.txt)" HEAD -- $PARTI; then echo "Il sito vero e' cambiato dopo l'inizio dell'anteprima: prima vanno riportate anche li' queste modifiche:"; git diff --stat "$(cat $A/nata-da.txt)" HEAD -- $PARTI | tail -8; return 1; fi

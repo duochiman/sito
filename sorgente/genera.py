@@ -5,12 +5,15 @@ import sys,re,json,shutil,pathlib,html
 D=pathlib.Path(sys.argv[1]); ONLINE='--online' in sys.argv; PROVA='--anteprima' in sys.argv; HTML='--html' in sys.argv; Q=pathlib.Path(__file__).parent
 SITO='https://duochiman.com'
 NO='' if ONLINE else '<!-- copia di prova: non va nei motori di ricerca -->\n<meta name="robots" content="noindex">\n'
+# le icone del sito (sorgente/favicon/leggimi.txt): il numero dopo ?v= cambia quando cambia il disegno, se no i browser tengono quella vecchia per settimane
+import hashlib
+def ic(f): return f'img/{f}?v='+hashlib.md5((D/'img'/f).read_bytes()).hexdigest()[:6]
+ICONE=f'<link rel="icon" href="{ic("icona.ico")}" sizes="16x16 20x20 24x24 32x32 48x48"><link rel="icon" type="image/png" href="{ic("icona-96.png")}" sizes="96x96"><link rel="icon" type="image/png" href="{ic("icona-192.png")}" sizes="192x192"><link rel="apple-touch-icon" href="{ic("icona-180.png")}"><meta name="apple-mobile-web-app-title" content="Duo Chiman">'   # l'ultimo e' il nome sotto l'icona se uno mette il sito fra le app dell'iPhone (documentazione Apple, «Configuring Web Applications»)
 CARTELLINO='<div style="position:fixed;left:8px;bottom:8px;z-index:999;padding:3px 9px;border-radius:99px;background:#62161a;color:#f5efe4;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.04em;opacity:.85;pointer-events:none" aria-hidden="true">Anteprima</div>\n' if PROVA else ''   # per non confondere l'anteprima con il sito vero, soprattutto sul telefono, dove l'indirizzo si vede a meta'
 VOCI=[('chi-siamo','Il Duo'),('progetti','Progetti'),('discografia','Discografia'),('concerti','Concerti'),('media','Media'),('app','L’App'),('contacts','Contatti')]
 RETI='<a class="tasto" href="https://www.instagram.com/duochiman">Instagram</a><a class="tasto" href="https://www.youtube.com/@duochiman">YouTube</a><a class="tasto" href="https://www.facebook.com/share/1D6CiiQRPR/">Facebook</a>'
 INVITO='<section class="invito"><div class="largo sale"><h2>Per proposte e collaborazioni, scriveteci</h2><a class="tasto pieno" href="mailto:duochiman@gmail.com">duochiman@gmail.com</a></div></section>'
 # GitHub tiene i file in memoria dieci minuti: il numero dopo ?v= cambia quando cambia il file, così nessuno vede pezzi vecchi e nuovi insieme
-import hashlib
 V={f:hashlib.md5((Q/f).read_bytes()).hexdigest()[:8] for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js','nastro/partitura.js','nastro/nastro.js')}
 # dalla soglia si entra senza stacco: dove il browser lo sa fare la foto resta ferma e cambia solo quello che c'è intorno
 PASSA='<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>\n'
@@ -85,7 +88,7 @@ def pagina(nome,titolo,descr,corpo,dati=None,script='',foto=None,og='anteprima',
 <meta property="og:title" content="{e(titolo)}"><meta property="og:description" content="{e(descr)}">
 <meta property="og:url" content="{SITO}/{via}"><meta property="og:image" content="{SITO}/img/{og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#090807">
-<link rel="icon" href="img/icona-48.png" type="image/png"><link rel="apple-touch-icon" href="img/icona-180.png">
+{ICONE}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="font" type="font/woff2" href="font/fraunces.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="font/inter.woff2" crossorigin>
 {pre}<link rel="stylesheet" href="stile.css?v={V["stile.css"]}">
@@ -454,13 +457,14 @@ pagina('privacy-policy','Privacy | Duo Chiman','Informativa sulla privacy del si
 def rimanda(nome,dove,sotto=''): (D/f'{nome}.html').write_text(f'<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Duo Chiman</title>\n{NO}<meta http-equiv="refresh" content="0;url={dove}"><link rel="canonical" href="{SITO}/{sotto}{"" if dove=="./" else dove}">\n</head><body><a href="{dove}">Vai alla pagina</a></body></html>\n',encoding='utf-8')
 rimanda('cookie-policy','privacy-policy'); rimanda('disco','discografia'); rimanda('en/stolen-voices','discography','en/')
 (D/'404.html').write_text('''<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pagina non trovata | Duo Chiman</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pagina non trovata | Duo Chiman</title><link rel="icon" href="/favicon.ico" sizes="48x48">
 <style>:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:start;gap:26px;padding:8vw;background:#090807;color:#f5efe4;font:18px/1.6 system-ui,sans-serif}h1{font:400 clamp(40px,7vw,96px)/1 Georgia,serif;margin:0}a{color:#dcb871}</style></head>
 <body><h1>Questa pagina non c’è</h1><p>Forse ha cambiato indirizzo. <a href="https://duochiman.com/">Vai al sito del Duo Chiman</a></p></body></html>
 ''',encoding='utf-8')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-30</lastmod></url>\n' for p in ('','home','chi-siamo','progetti','discografia','concerti','media','app','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
 if ONLINE: (D/'CNAME').write_text('duochiman.com\n')   # dice a GitHub qual è l'indirizzo vero del sito: se manca, duochiman.com smette di funzionare
 GOOGLE='google4cef9e40c0cb769a.html'   # la prova per Google Search Console che il sito è del Duo (account duochiman@gmail.com): se il file sparisce, la verifica decade
+if not PROVA: shutil.copy(D/'img/icona.ico',D/'favicon.ico')   # chi non legge la pagina la cerca qui
 if ONLINE: (D/GOOGLE).write_text(f'google-site-verification: {GOOGLE}')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
 for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js'): shutil.copy(Q/f,D/f)
