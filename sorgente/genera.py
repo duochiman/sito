@@ -458,6 +458,8 @@ rimanda('cookie-policy','privacy-policy'); rimanda('disco','discografia'); riman
 ''',encoding='utf-8')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITO}/{p}</loc><lastmod>2026-12-30</lastmod></url>\n' for p in ('','home','chi-siamo','progetti','discografia','concerti','media','app','organizzatori','contacts',*('en/'+SLUG[k] for k in SLUG if k!='privacy-policy')))+'</urlset>\n',encoding='utf-8')
 if ONLINE: (D/'CNAME').write_text('duochiman.com\n')   # dice a GitHub qual è l'indirizzo vero del sito: se manca, duochiman.com smette di funzionare
+GOOGLE='google4cef9e40c0cb769a.html'   # la prova per Google Search Console che il sito è del Duo (account duochiman@gmail.com): se il file sparisce, la verifica decade
+if ONLINE: (D/GOOGLE).write_text(f'google-site-verification: {GOOGLE}')
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /sorgente/\n\nSitemap: {SITO}/sitemap.xml\n',encoding='utf-8')
 for f in ('stile.css','sito.js','apertura.js','nuvola.js','corde.js','filmato.js'): shutil.copy(Q/f,D/f)
 if (Q/'film').is_dir(): shutil.rmtree(D/'film',ignore_errors=True); shutil.copytree(Q/'film',D/'film')   # nell'archivio i fotogrammi stanno già in film/
