@@ -1,0 +1,6 @@
+Il tratto muto dietro la nube (video/nuee.mp4 per gli schermi larghi, video/nuee-v.mp4 per il telefono).
+Fonte: «Nueeardente 2 Multicamera.mov», 1920x1080 a 30 fps, 9:40,8 (sul PC di Marco, in Video grezzi; e' lo stesso video di youtu.be/ORq0XneJZQA).
+1. Dal video intero si tagliano senza ricodifica i pezzi che contengono le inquadrature (ffmpeg -ss … -t … -c:v copy) in alti/.
+2. quando.py trova l'istante vero del primo fotogramma di ogni pezzo confrontandolo con una copia piccola a 15 fps, e lo scrive in inizi.json; stacchi.py elenca gli stacchi al fotogramma.
+3. scelta.json: inquadrature in ordine, istanti nel video intero, ritaglio per schermo e telefono. Restare almeno due fotogrammi dentro gli stacchi.
+4. python3 monta.py schermo nuee.mp4 24 ; python3 monta.py telefono nuee-v.mp4 25

@@ -1,0 +1,4 @@
+// la foto si posa accanto al testo, qualunque sia la forma dello schermo
+  const posto=(W,H)=>{const a=3024/2012;let w,h,x,y;if(W/H<.95){w=W/.66;h=w/a;x=-w*.14;y=Math.max(54,H*.055)}else{w=Math.min(H*a,W*.948);h=w/a;x=Math.min(W-w*.815,W*.44-w*.14);y=Math.min(14,H-h)}return[x,y,w,h]};
+  const metti=()=>{const i=document.getElementById('ferma'),r=i.parentElement.getBoundingClientRect(),[x,y,w,h]=posto(r.width,r.height);Object.assign(i.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})};
+  metti();addEventListener('resize',metti);
