@@ -58,11 +58,11 @@ nav div div{position:fixed;inset:64px 0 auto;flex-direction:column;background:rg
 .concerti figure{margin:0;position:sticky;top:104px;align-self:start}
 .concerti figure img{width:100%;height:auto;border-radius:4px;display:block}.concerti .grande b{font-size:clamp(40px,4.5vw,64px)}
 .grande{margin-top:34px;padding:clamp(22px,3vw,36px);background:var(--oro);color:#1b1408;border-radius:6px}
-.grande b{display:block;font:400 clamp(40px,5.6vw,76px)/.95 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.grande b{display:flex;flex-wrap:wrap;align-items:baseline;gap:.16em .22em;font:400 clamp(40px,5.6vw,76px)/.95 Fraunces,Georgia,serif;letter-spacing:-.02em}.grande b small{font-size:clamp(23px,.38em,30px);line-height:1.1;letter-spacing:-.005em;white-space:nowrap}.grande b small:empty{display:none}
 .grande p{margin-top:16px}.grande strong{display:block;font-weight:600}.grande p span{display:block;margin-top:3px;font-weight:500}
 .lista{list-style:none;margin:0;padding:0}
 .lista li{display:grid;grid-template-columns:8.6em 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--filo)}
-.lista time{font:400 19px/1.35 Fraunces,Georgia,serif;color:var(--oro)}
+.lista time{font:400 19px/1.35 Fraunces,Georgia,serif;color:var(--oro)}.lista time small{display:block;margin-top:3px;font-size:16px;line-height:1.5}@media(max-width:860px){.lista time small{display:inline;margin-left:.7em}}
 .lista span{color:var(--soft);display:block;font-size:16px;line-height:1.5}
 .anno{margin:42px 0 4px;font-size:24px}
 @media(max-width:860px){.concerti .largo{grid-template-columns:minmax(0,1fr)}.concerti figure{position:static}.lista li{grid-template-columns:1fr;gap:3px}}
@@ -122,7 +122,7 @@ footer .largo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 24px;alig
 .grandi{font:400 clamp(25px,2.7vw,38px)/1.28 Fraunces,Georgia,serif;letter-spacing:-.01em;max-width:none;text-wrap:pretty}
 @media(max-width:860px){.due{grid-template-columns:minmax(0,1fr)}}
 /* «Il prossimo» sta a metà altezza del rettangolo del concerto; sul telefono sopra, al centro */
-.accanto{align-items:center}.accanto[hidden]{display:none}.accanto .grande{margin-top:0}.accanto .grande b{font-size:clamp(38px,4.3vw,60px)}.due>.destra{grid-column:2}@media(max-width:860px){.accanto{gap:20px}.accanto h2{text-align:center}.due>.destra{grid-column:1}}
+.accanto{align-items:center}.accanto[hidden]{display:none}.accanto .grande{margin-top:0}.accanto .grande b{font-size:clamp(38px,4.3vw,58px)}.due>.destra{grid-column:2}@media(max-width:860px){.accanto{gap:20px}.accanto h2{text-align:center}.due>.destra{grid-column:1}}
 .curriculum{padding-top:0}.voce{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(12px,4vw,72px);padding:clamp(28px,3.4vw,48px) 0;border-top:1px solid var(--filo)}
 .voce h2{font-size:clamp(25px,2.5vw,36px)}.voce p{margin:0;font-size:18px;line-height:1.68;color:#d3c8b7;max-width:43em;text-wrap:pretty}.voce p+p{margin-top:18px}
 @media(max-width:860px){.voce{grid-template-columns:minmax(0,1fr)}.voce p{font-size:17px}}

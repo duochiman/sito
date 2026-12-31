@@ -30,8 +30,9 @@ def tr(x,dove='',avvisa=True):
     k=re.sub(r'\s+',' ',x).strip()
     if not re.search('[A-Za-zÀ-ú]',k): return x
     d=re.fullmatch(r'(\d+) ([a-z]+)( \d{4})?',k)
-    q=re.fullmatch(r'JPG, (\d+),(\d) MB',k)
+    q=re.fullmatch(r'JPG, (\d+),(\d) MB',k); o=re.fullmatch(r'ore (\d+)(?:\.(\d\d))?',k)
     if q: v=f'JPG, {q[1]}.{q[2]} MB'
+    elif o: v=f'{(int(o[1])-1)%12+1}{":"+o[2] if o[2] else ""} {"am" if int(o[1])<12 else "pm"}'
     elif d and d[2] in MESI: v=f'{d[1]} {MESI[d[2]]}{d[3] or ""}'
     elif k in DIZ: v=DIZ[k]
     elif k+'.' in DIZ: v=DIZ[k+'.'].rstrip('.')
@@ -124,8 +125,8 @@ def film(n,alt,posa,mano=False,giro='',cop='.5,.5',vede='',prima=False,cala=Fals
 
 # ---------------------------------------------------------------- concerti
 CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monteroni di Lecce','IX stagione concertistica «Opera Prima», organizzata dall’omonima associazione musicale di Arnesano'),
-('2027-02-20','20 febbraio','Aula Magna, Università della Tuscia, Viterbo','Stagione concertistica dell’Università degli Studi della Tuscia'),
-('2027-08-05','5 agosto','Barletta Piano Festival','Barletta'),
+('2027-02-20','20 febbraio','Auditorium Carlo Azeglio Ciampi, Università della Tuscia, Viterbo','Stagione concertistica dell’Università degli Studi della Tuscia'),
+('2027-08-05','5 agosto','Barletta Piano Festival','Organizzato dagli Amici della Musica «Mauro Giuliani» di Barletta'),
 ('2027-09-11','11 settembre','Museo Castromediano, Lecce','Stagione concertistica «Musica al Museo», organizzata dall’Associazione Mozart Italia di Lecce'),
 ('2027-10-28','28 ottobre','Oratorio del Gonfalone, Roma','Stagione musicale dell’Oratorio del Gonfalone')]),
 (2026,[('2026-10-03','3 ottobre','Museo Castromediano, Lecce','Stagione concertistica «Musica al Museo», organizzata dall’Associazione Mozart Italia di Lecce'),
@@ -137,16 +138,19 @@ CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monte
 ('2025-11-09','9 novembre','Il Palco in una Stanza, Manfredonia','Rassegna «Concerti d’autunno»'),
 ('2025-11-08','8 novembre','Museo Castromediano, Lecce','Stagione concertistica «Musica al Museo», organizzata dall’Associazione Mozart Italia di Lecce'),
 ('2025-06-21','21 giugno','Sala Giardino, Lecce','55ª stagione concertistica «Classica d’Estate», organizzata dalla Camerata Musicale Salentina di Lecce')])]
-def lista(v,extra=''): return f'<ul class="lista"{extra}>'+''.join(f'<li data-d="{d}"><time datetime="{d}">{g}</time><div><b>{l}</b><span>{t}</span></div></li>' for d,g,l,t in v)+'</ul>'
+# l'ora, quando si sa: 13/2 da Marco (31/12/2026; i comunicati di ottobre dicevano 19), 20/2 dal programma dell'Università della Tuscia. Le altre si aggiungono qui, come '20' o '20.30'
+ORE={'2027-02-13':'19.30','2027-02-20':'17'}
+ora=lambda d:f'ore {ORE[d]}' if d in ORE else ''
+def lista(v,extra=''): return f'<ul class="lista"{extra}>'+''.join(f'<li data-d="{d}"><time datetime="{d}">{g}{f" <small>{ora(d)}</small>" if ora(d) else ""}</time><div><b>{l}</b><span>{t}</span></div></li>' for d,g,l,t in v)+'</ul>'
 # dati per i motori di ricerca: luogo, città, provincia
-SEDE={'2027-02-13':('Teatro Tenda, Melograni Martino','Monteroni di Lecce','LE'),'2027-02-20':('Aula Magna, Università degli Studi della Tuscia','Viterbo','VT'),'2027-08-05':('Barletta','Barletta','BT'),'2027-09-11':('Museo Castromediano','Lecce','LE'),'2027-10-28':('Oratorio del Gonfalone','Roma','RM')}
+SEDE={'2027-02-13':('Teatro Tenda, Melograni Martino','Monteroni di Lecce','LE'),'2027-02-20':('Auditorium Carlo Azeglio Ciampi, Università degli Studi della Tuscia','Viterbo','VT'),'2027-08-05':('Barletta','Barletta','BT'),'2027-09-11':('Museo Castromediano','Lecce','LE'),'2027-10-28':('Oratorio del Gonfalone','Roma','RM')}
 # chi organizza, e il suo sito se lo conosciamo: lo chiede Google (avviso di Search Console del 31/12/2026: endDate, organizer, offers). Solo nomi che si leggono anche nella pagina.
 # «offers» (biglietti) si aggiunge quando c'e' il link di vendita di quel concerto o si sa che l'ingresso e' libero: niente prezzi inventati
-ORG={'2027-02-13':('Associazione Musicale «Opera Prima»','http://www.stagioneconcertisticaoperaprima.com/'),'2027-02-20':('Università degli Studi della Tuscia','https://www.unitus.it/'),'2027-08-05':('Barletta Piano Festival',''),'2027-09-11':('Associazione Mozart Italia di Lecce',''),'2027-10-28':('Oratorio del Gonfalone','https://www.oratoriogonfalone.eu/')}
+ORG={'2027-02-13':('Associazione Musicale «Opera Prima»','http://www.stagioneconcertisticaoperaprima.com/'),'2027-02-20':('Università degli Studi della Tuscia','https://www.unitus.it/'),'2027-08-05':('Amici della Musica «Mauro Giuliani»',''),'2027-09-11':('Associazione Mozart Italia di Lecce',''),'2027-10-28':('Oratorio del Gonfalone','https://www.oratoriogonfalone.eu/')}
 FUTURI=CONC[0][1]
-DATE=[{'d':d,'g':f'{g} {d[:4]}','l':l,'t':t} for d,g,l,t in FUTURI]
+DATE=[{'d':d,'g':f'{g} {d[:4]}','h':ora(d),'l':l,'t':t} for d,g,l,t in FUTURI]
 PROSSIMI=f'<script type="application/json" id="prossimi">{json.dumps(DATE,ensure_ascii=False)}</script>'
-PROSSIMO=f'<div class="grande sale" data-p><b data-v="g">{DATE[0]["g"]}</b><p><strong data-v="l">{DATE[0]["l"]}</strong><span data-v="t">{DATE[0]["t"]}</span></p></div>'
+PROSSIMO=f'<div class="grande sale" data-p><b><span data-v="g">{DATE[0]["g"]}</span> <small data-v="h">{DATE[0]["h"]}</small></b><p><strong data-v="l">{DATE[0]["l"]}</strong><span data-v="t">{DATE[0]["t"]}</span></p></div>'
 # l'anno su un pentagramma: l'anno come indicazione di tempo, ogni concerto una nota; la doppia stanghetta chiude gli anni finiti
 SEGNI=json.loads((Q/'segni.json').read_text())
 NOTE={2027:(1,3,5,4,7),2026:(2,5,3),2025:(0,2,3,5,6,4)}   # altezze, dal concerto più vecchio al più recente: 0 è il rigo in basso
