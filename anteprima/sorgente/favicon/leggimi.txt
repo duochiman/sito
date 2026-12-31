@@ -1,0 +1,8 @@
+L'icona del sito: una medaglia d'oro, con il labbro arrotolato della campana di un sax, e il logo del duo in smalto scuro.
+Perche' il logo e non la campana della foto di Media: provate tutte e due alle misure vere (16-32 pixel), la campana diventa un anello d'oro bello ma anonimo, il logo scuro sull'oro si legge. Perche' oro e non nero come prima: sulle schede scure del browser il quadrato nero spariva.
+
+- disco3d.py: il disco (Blender, Cycles). AN=.95 GI=0 F=.62 python disco3d.py 1024 64 disco.png .06 .38 ; con INQ=1.27 e pieno.png: tutto quadro, per l'iPhone (un minuto l'uno con due processori).
+- componi.py: luce, colore verso lo champagne del sito, logo inciso (mono.png e' il monogramma preso da img/logo_soglia.webp).
+- piccole.py: da 16 a 48 pixel l'icona si disegna una misura alla volta, con il logo piu' spesso e nella posizione che cade meglio sui pixel.
+- fai.py: scrive img/icona.ico (16, 20, 24, 32, 48), icona-48, -96, -192, -512.png (disco) e icona-180.png (tutto quadro: gli angoli li arrotonda il telefono).
+genera.py la mette in ogni pagina e la copia in /favicon.ico. L'indirizzo non va cambiato spesso: Google lo rilegge solo dopo giorni o settimane.

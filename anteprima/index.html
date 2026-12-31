@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duo Chiman, saxofono e pianoforte</title>
+<meta name="description" content="Duo Chiman: Marco Mancini al saxofono e Camilla Chiga al pianoforte. Opere «riflesse» dalla vibrazione dell’oro e del legno: progetti, concerti e video.">
+<!-- copia di prova: non va nei motori di ricerca -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://duochiman.com/">
+<link rel="alternate" hreflang="it" href="https://duochiman.com/"><link rel="alternate" hreflang="en" href="https://duochiman.com/en/"><link rel="alternate" hreflang="x-default" href="https://duochiman.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Duo Chiman"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Duo Chiman, saxofono e pianoforte"><meta property="og:description" content="Duo Chiman: Marco Mancini al saxofono e Camilla Chiga al pianoforte. Opere «riflesse» dalla vibrazione dell’oro e del legno: progetti, concerti e video.">
+<meta property="og:url" content="https://duochiman.com/"><meta property="og:image" content="https://duochiman.com/img/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#090807">
+<link rel="icon" href="img/icona.ico?v=a993b5" sizes="16x16 20x20 24x24 32x32 48x48"><link rel="icon" type="image/png" href="img/icona-96.png?v=a4f044" sizes="96x96"><link rel="icon" type="image/png" href="img/icona-192.png?v=e9b765" sizes="192x192"><link rel="apple-touch-icon" href="img/icona-180.png?v=4acc11"><meta name="apple-mobile-web-app-title" content="Duo Chiman">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" as="font" type="font/woff2" href="font/fraunces.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="font/inter.woff2" crossorigin>
+<link rel="stylesheet" href="stile.css?v=b5f26f60">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "@id": "https://duochiman.com/#duo", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/", "email": "duochiman@gmail.com", "image": "https://duochiman.com/img/anteprima.jpg", "logo": "https://duochiman.com/img/icona-512.png", "description": "Duo di saxofono e pianoforte formato da Marco Mancini e Camilla Chiga.", "genre": ["Musica classica", "Musica da camera"], "award": ["Primo Premio Assoluto, Concorso Internazionale di Musica da Camera di Magliano Sabina, 2026", "Primo Premio Assoluto, Concorso Musicale Internazionale «Don Vincenzo Vitti» di Castellana Grotte, 2026"], "member": [{"@type": "Person", "name": "Marco Mancini", "description": "Saxofono"}, {"@type": "Person", "name": "Camilla Chiga", "description": "Pianoforte"}], "sameAs": ["https://www.instagram.com/duochiman", "https://www.youtube.com/@duochiman", "https://www.facebook.com/share/1D6CiiQRPR/"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Duo Chiman", "alternateName": "duo CHIMAN", "url": "https://duochiman.com/"}</script>
+</head>
+<body>
+<main class="soglia" id="inizio">
+  <img class="ferma" id="ferma" src="img/disco.webp" srcset="img/disco.webp 1300w, img/disco-g.webp 2100w" sizes="(max-aspect-ratio:95/100) 152vw, 85vw" alt="Marco apre una piccola cassaforte con dentro un violino e un flauto in miniatura, Camilla lo guarda con il sax soprano in mano" width="3024" height="2012" fetchpriority="high" decoding="sync">
+  <canvas id="scena" aria-hidden="true"></canvas>
+  <div class="insieme">
+    <h1 class="marchio" data-luce><span class="alone"></span><img src="img/logo_v.webp" srcset="img/logo_v.webp 620w, img/logo_soglia.webp 1000w" sizes="(max-aspect-ratio:12/10) 62vw, 28vw" alt="Duo Chiman, saxofono e pianoforte" width="1000" height="849" fetchpriority="high"><i aria-hidden="true"><b></b><s></s></i></h1>
+    <div class="ingressi"><a class="entra" href="home" data-luce><b></b><span>Entra</span></a><a class="verso-app" href="app" data-luce><b></b><span>Vai all’App</span></a></div>
+  </div>
+  <a class="lingua" href="en/" lang="en" hreflang="en" aria-label="EN, English version">EN</a>
+  <script>
+  // la foto ferma, la scena in 3D, il logo e i due ingressi si dispongono insieme: la cassaforte è la sorgente di luce di tutto
+  const posto=(W,H)=>{const a=3024/2012,alto=W/H<1.2;let w,h,x,y;
+    if(alto){const b=Math.max(206,Math.min(H*.33,420));h=Math.min(W/.66/a,(H-b)/.87);w=h*a;x=W/2-w*.47;y=Math.max(0,Math.min(90,(H-.87*h-b)*.3))}
+    else{w=Math.min(H*a,W*.948);h=w/a;x=Math.min(W-w*.815,W*.44-w*.14);y=H-h}
+    return[x,y,w,h,alto]};
+  const metti=()=>{const e=document.getElementById('inizio'),W=e.clientWidth,H=e.clientHeight,[x,y,w,h,alto]=posto(W,H),cx=x+w*.457,cy=y+h*.7335,px=v=>v.toFixed(1)+'px',dai=(q,o)=>{for(const k in o)q.style.setProperty(k,o[k])};
+    let bh,g,lw,lp,cb,su;
+    if(alto){const y0=y+h*.875,S=H-y0;bh=Math.max(46,Math.min(64,S*.2));g=Math.max(14,Math.min(38,S*.09));lw=Math.min(W*.62,(S-bh-g-S*.13)*1.178,400);lp=Math.min(W-36,Math.max(lw,306));cb=W/2;su=y0+(S-lw/1.178-g-bh)*.42}
+    else{const L=x+w*.14;bh=Math.max(42,Math.min(82,20+H*.051));g=Math.max(16,H*.058);lw=Math.min(L*.64,H*.54,620);lp=Math.max(lw,Math.min(L-32,300));cb=L/2;su=Math.max(H*.04,cy-bh/2-g-lw/1.178)}
+    Object.assign(document.getElementById('ferma').style,{left:px(x),top:px(y),width:px(w),height:px(h)});
+    dai(e,{'--cb':px(cb),'--su':px(su),'--lw':px(lw),'--lp':px(lp),'--bh':px(bh),'--g':px(g),'--fy':px(alto?y+h*.52:H*.52)});e.classList.toggle('alto',alto);
+    // per ogni pezzo: dove sta la luce, quanto è lontana, da che parte arriva
+    const r0=e.getBoundingClientRect();for(const q of e.querySelectorAll('[data-luce]')){const r=q.getBoundingClientRect(),X=cx+r0.left-r.left,Y=cy+r0.top-r.top,dx=X-Math.max(0,Math.min(r.width,X)),dy=Y-Math.max(0,Math.min(r.height,Y)),d=Math.hypot(dx,dy),f=Math.hypot(Math.max(X,r.width-X),Math.max(Y,r.height-Y)),n=Math.hypot(X-r.width/2,Y-r.height/2)||1;dai(q,{'--x':px(X),'--y':px(Y),'--d':px(d),'--e':px(f-d),'--vx':((X-r.width/2)/n).toFixed(3),'--vy':((Y-r.height/2)/n).toFixed(3)})}};
+  metti();addEventListener('resize',metti);addEventListener('load',metti);
+  // quando la foto è intera, il logo e i due ingressi escono dalla cassaforte: nascono in miniatura nella luce, vengono avanti voltandosi verso chi guarda e si posano al loro posto.
+  // Posizione e grandezza crescono insieme, come per un oggetto che si avvicina: i fotogrammi si calcolano qui una volta sola, poi il browser li anima da solo. Con «indietro» rientrano da dove sono usciti
+  const liscia=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};let volo=[];
+  const esci=(ms=0,indietro=0)=>{const e=document.getElementById('inizio');if(!indietro&&!e.classList.contains('buio'))return;clearTimeout(window.riserva);e.classList.remove('buio');volo.forEach(a=>a.cancel());volo=[];if(!e.animate)return;
+    const r0=e.getBoundingClientRect(),[x,y,w,h,alto]=posto(r0.width,r0.height),Q=[...e.querySelectorAll('[data-luce]')],R=Q.map(q=>q.getBoundingClientRect()),m=(f,k)=>f(...R.map(r=>r[k])),su=m(Math.min,'top'),giu=m(Math.max,'bottom'),gx=(m(Math.min,'left')+m(Math.max,'right'))/2,gy=(su+giu)/2,
+      ox=r0.left+x+w*.4567-gx,oy=r0.top+y+h*.768-gy,s0=h*.13/(giu-su);
+    volo=Q.flatMap((q,i)=>{const r=R[i],ax=r.left+r.width/2-gx,ay=r.top+r.height/2-gy,tempo={duration:2e3,delay:ms+(alto?[45,0,0]:[0,50,90])[i],fill:'backwards'},K=[];
+      for(let k=0;k<=60;k++){const t=k/60,p=1-(1-t**2.7)**4.6,q=alto?p:p*(.45+.55*p),s=s0+(1-s0)*p,g=(1-liscia(.2,.92,t))*(alto?38:46),c=Math.cos(g/57.2958);
+        K.push({transform:`translate3d(${(ox*(1-p)+ax*(s*(alto?1:c)-1)).toFixed(2)}px,${(oy*(1-q)+ay*(s*(alto?c:1)-1)).toFixed(2)}px,0) perspective(1000px) rotate${alto?'X':'Y'}(${g.toFixed(2)}deg) scale(${s.toFixed(4)})`,opacity:liscia(0,.16,t)})}
+      const luce=(c,a,b)=>q.querySelector(c).animate([{opacity:1},{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0}],tempo);
+      return[q.animate(K,tempo),...i?[luce('b',i>1?.16:.3,i>1?.66:.82)]:[luce('b',.4,.95),luce('.alone',.4,.98),q.querySelector('s').animate([{transform:'translateX(135%)'},{transform:'translateX(-135%)'}],{duration:1150,delay:tempo.delay+1080,fill:'both',easing:'cubic-bezier(.4,0,.3,1)'})]]});
+    if(indietro)volo.forEach(a=>{a.currentTime=a.effect.getComputedTiming().endTime;a.playbackRate=-indietro})};
+  // al buio logo e pulsanti non ci sono ancora. Se il 3D non c'è o non arriva in tempo escono lo stesso, dalla foto ferma, appena la foto si vede
+  const senza3d=()=>{const f=document.getElementById('ferma'),via=()=>esci(800);if(f.complete)via();else{f.addEventListener('load',via);setTimeout(via,2500)}};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=document.getElementById('inizio');e.classList.add('buio');window.riserva=setTimeout(()=>{document.hidden?document.addEventListener('visibilitychange',()=>window.riserva=setTimeout(esci,9000),{once:true}):esci()},9000);if(!(navigator.connection||{}).saveData&&window.WebGLRenderingContext){e.classList.add('attesa');window.scade=setTimeout(()=>{e.classList.remove('attesa');senza3d()},3600)}else senza3d()}
+
+  </script>
+</main>
+<script src="apertura.js?v=cc04fa10" defer></script><script type="speculationrules">{"prerender":[{"urls":["home","app"],"eagerness":"moderate"}]}</script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:999;padding:3px 9px;border-radius:99px;background:#62161a;color:#f5efe4;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.04em;opacity:.85;pointer-events:none" aria-hidden="true">Anteprima</div>
+</body>
+</html>
