@@ -40,7 +40,7 @@ def tr(x,dove='',avvisa=True):
     else: MANCA.setdefault(k,dove); v=k
     return x[:len(x)-len(x.lstrip())]+v+x[len(x.rstrip()):]
 def tr_dati(v):
-    if isinstance(v,dict): return {k:(w if k in ('@id','@type','@context','url','image','logo','sameAs','email','d','startDate','endDate') else tr_dati(w)) for k,w in v.items()}
+    if isinstance(v,dict): return {k:(w if k in ('@id','@type','@context','url','image','logo','sameAs','email','d','b','startDate','endDate','availability') else tr_dati(w)) for k,w in v.items()}
     return [tr_dati(w) for w in v] if isinstance(v,list) else tr(v,avvisa=False) if isinstance(v,str) else v
 def su(t):   # gli indirizzi dei file, visti da una cartella più in basso
     t=re.sub(r'((?:src|srcset|poster|href)=")(img/|font/|video/|film/|stile\.css|sito\.js|apertura\.js|nuvola\.js|corde\.js|filmato\.js|nastro/)',r'\1../\2',t); return re.sub(r'(srcset="[^"]*?, )(img/)',r'\1../\2',t)
@@ -138,19 +138,21 @@ CONC=[(2027,[('2027-02-13','13 febbraio','Teatro Tenda, Melograni Martino, Monte
 ('2025-11-09','9 novembre','Il Palco in una Stanza, Manfredonia','Rassegna «Concerti d’autunno»'),
 ('2025-11-08','8 novembre','Museo Castromediano, Lecce','Stagione concertistica «Musica al Museo», organizzata dall’Associazione Mozart Italia di Lecce'),
 ('2025-06-21','21 giugno','Sala Giardino, Lecce','55ª stagione concertistica «Classica d’Estate», organizzata dalla Camerata Musicale Salentina di Lecce')])]
-# l'ora, quando si sa: 13/2 da Marco (31/12/2026; i comunicati di ottobre dicevano 19), 20/2 dal programma dell'Università della Tuscia. Le altre si aggiungono qui, come '20' o '20.30'
-ORE={'2027-02-13':'19.30','2027-02-20':'17'}
+# l'ora, quando si sa: 13/2 alle 19 (comunicati di ottobre, confermato da Marco l'1/1/2027), 20/2 dal programma dell'Università della Tuscia. Le altre si aggiungono qui, come '20' o '20.30'
+ORE={'2027-02-13':'19','2027-02-20':'17'}
+# dove si comprano i biglietti: fa comparire il pulsante nel riquadro del prossimo concerto, il collegamento nell'elenco e «offers» nei dati per Google. 13/2: link mandato da Marco il 31/12/2026
+BIGLIETTI={'2027-02-13':'https://www.vivaticket.com/it/ticket/stagione-concertistica-26-27-presentazione-del-festival-di-pasqua/329230'}
 ora=lambda d:f'ore {ORE[d]}' if d in ORE else ''
-def lista(v,extra=''): return f'<ul class="lista"{extra}>'+''.join(f'<li data-d="{d}"><time datetime="{d}">{g}{f" <small>{ora(d)}</small>" if ora(d) else ""}</time><div><b>{l}</b><span>{t}</span></div></li>' for d,g,l,t in v)+'</ul>'
+def lista(v,extra=''): return f'<ul class="lista"{extra}>'+''.join(f'<li data-d="{d}"><time datetime="{d}">{g}{f" <small>{ora(d)}</small>" if ora(d) else ""}</time><div><b>{l}</b><span>{t}</span>{f'<a class="biglietti" href="{BIGLIETTI[d]}">Biglietti</a>' if d in BIGLIETTI else ''}</div></li>' for d,g,l,t in v)+'</ul>'
 # dati per i motori di ricerca: luogo, città, provincia
 SEDE={'2027-02-13':('Teatro Tenda, Melograni Martino','Monteroni di Lecce','LE'),'2027-02-20':('Auditorium Carlo Azeglio Ciampi, Università degli Studi della Tuscia','Viterbo','VT'),'2027-08-05':('Barletta','Barletta','BT'),'2027-09-11':('Museo Castromediano','Lecce','LE'),'2027-10-28':('Oratorio del Gonfalone','Roma','RM')}
 # chi organizza, e il suo sito se lo conosciamo: lo chiede Google (avviso di Search Console del 31/12/2026: endDate, organizer, offers). Solo nomi che si leggono anche nella pagina.
 # «offers» (biglietti) si aggiunge quando c'e' il link di vendita di quel concerto o si sa che l'ingresso e' libero: niente prezzi inventati
 ORG={'2027-02-13':('Associazione Musicale «Opera Prima»','http://www.stagioneconcertisticaoperaprima.com/'),'2027-02-20':('Università degli Studi della Tuscia','https://www.unitus.it/'),'2027-08-05':('Amici della Musica «Mauro Giuliani»',''),'2027-09-11':('Associazione Mozart Italia di Lecce',''),'2027-10-28':('Oratorio del Gonfalone','https://www.oratoriogonfalone.eu/')}
 FUTURI=CONC[0][1]
-DATE=[{'d':d,'g':f'{g} {d[:4]}','h':ora(d),'l':l,'t':t} for d,g,l,t in FUTURI]
+DATE=[{'d':d,'g':f'{g} {d[:4]}','h':ora(d),'l':l,'t':t,'b':BIGLIETTI.get(d,'')} for d,g,l,t in FUTURI]
 PROSSIMI=f'<script type="application/json" id="prossimi">{json.dumps(DATE,ensure_ascii=False)}</script>'
-PROSSIMO=f'<div class="grande sale" data-p><b><span data-v="g">{DATE[0]["g"]}</span> <small data-v="h">{DATE[0]["h"]}</small></b><p><strong data-v="l">{DATE[0]["l"]}</strong><span data-v="t">{DATE[0]["t"]}</span></p></div>'
+PROSSIMO=f'<div class="grande sale" data-p><b><span data-v="g">{DATE[0]["g"]}</span> <small data-v="h">{DATE[0]["h"]}</small></b><p><strong data-v="l">{DATE[0]["l"]}</strong><span data-v="t">{DATE[0]["t"]}</span></p><a class="tasto scuro" data-b href="{DATE[0]["b"] or "concerti"}"{"" if DATE[0]["b"] else " hidden"}>Biglietti</a></div>'
 # l'anno su un pentagramma: l'anno come indicazione di tempo, ogni concerto una nota; la doppia stanghetta chiude gli anni finiti
 SEGNI=json.loads((Q/'segni.json').read_text())
 NOTE={2027:(1,3,5,4,7),2026:(2,5,3),2025:(0,2,3,5,6,4)}   # altezze, dal concerto più vecchio al più recente: 0 è il rigo in basso
@@ -189,7 +191,7 @@ def rigo(anno,conc,finito):
             fuori+=f'<g class="nt" data-d="{v[i][0]}" style="--i:{n}"><rect x="{sx[k]-.7:.1f}" y="{min(y0,y1):.1f}" width="1.4" height="{abs(y1-y0):.1f}"/>{g("testa",X[i],Y[k])}{trave}</g>'; n+=1
     return fuori+'</svg>'
 GRUPPO={"@context":"https://schema.org","@type":"MusicGroup","@id":SITO+"/#duo","name":"Duo Chiman","alternateName":"duo CHIMAN","url":SITO+"/","email":"duochiman@gmail.com","image":SITO+"/img/anteprima.jpg","logo":SITO+"/img/icona-512.png","description":"Duo di saxofono e pianoforte formato da Marco Mancini e Camilla Chiga.","genre":["Musica classica","Musica da camera"],"award":["Primo Premio Assoluto, Concorso Internazionale di Musica da Camera di Magliano Sabina, 2026","Primo Premio Assoluto, Concorso Musicale Internazionale «Don Vincenzo Vitti» di Castellana Grotte, 2026"],"member":[{"@type":"Person","name":"Marco Mancini","description":"Saxofono"},{"@type":"Person","name":"Camilla Chiga","description":"Pianoforte"}],"sameAs":["https://www.instagram.com/duochiman","https://www.youtube.com/@duochiman","https://www.facebook.com/share/1D6CiiQRPR/"]}
-EVENTI=[{"@context":"https://schema.org","@type":"MusicEvent","name":"Duo Chiman, saxofono e pianoforte","startDate":d,"endDate":d,"eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":SEDE[d][0],"address":{"@type":"PostalAddress","addressLocality":SEDE[d][1],"addressRegion":SEDE[d][2],"addressCountry":"IT"}},"performer":{"@type":"MusicGroup","name":"Duo Chiman","url":SITO+"/"},"organizer":{"@type":"Organization","name":ORG[d][0],**({"url":ORG[d][1]} if ORG[d][1] else {})},"description":t.rstrip('.'),"image":SITO+"/img/anteprima.jpg"} for d,g,l,t in FUTURI]
+EVENTI=[{"@context":"https://schema.org","@type":"MusicEvent","name":"Duo Chiman, saxofono e pianoforte","startDate":d,"endDate":d,"eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":{"@type":"Place","name":SEDE[d][0],"address":{"@type":"PostalAddress","addressLocality":SEDE[d][1],"addressRegion":SEDE[d][2],"addressCountry":"IT"}},"performer":{"@type":"MusicGroup","name":"Duo Chiman","url":SITO+"/"},"organizer":{"@type":"Organization","name":ORG[d][0],**({"url":ORG[d][1]} if ORG[d][1] else {})},**({"offers":{"@type":"Offer","url":BIGLIETTI[d],"availability":"https://schema.org/InStock"}} if d in BIGLIETTI else {}),"description":t.rstrip('.'),"image":SITO+"/img/anteprima.jpg"} for d,g,l,t in FUTURI]
 
 # ---------------------------------------------------------------- elenchi
 LUOGHI=[('In duo',[('Camerata Musicale Barese','Bari'),('Camerata Musicale Salentina','Lecce'),('Museo Castromediano','Lecce, Associazione Mozart Italia'),('Festival del Capo di Leuca','Associazione Eleusi'),('Primavera Musicale a Palazzo Baronale','Torchiara (SA)'),('Associazione Artevives','Bisceglie, Palazzo Vives-Frisari'),('Musica Civica','Foggia, Auditorium Santa Chiara'),('Auditorium Nino Rota','Bari'),('Concerti d’autunno','Manfredonia, Il Palco in una Stanza'),('Associazione Musicale «Opera Prima»','Monteroni di Lecce, 2027'),('Università della Tuscia','Viterbo, 2027'),('Barletta Piano Festival','Barletta, 2027'),('Oratorio del Gonfalone','Roma, 2027')]),

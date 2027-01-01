@@ -59,7 +59,7 @@ nav div div{position:fixed;inset:64px 0 auto;flex-direction:column;background:rg
 .concerti figure img{width:100%;height:auto;border-radius:4px;display:block}.concerti .grande b{font-size:clamp(40px,4.5vw,64px)}
 .grande{margin-top:34px;padding:clamp(22px,3vw,36px);background:var(--oro);color:#1b1408;border-radius:6px}
 .grande b{display:flex;flex-wrap:wrap;align-items:baseline;gap:.16em .22em;font:400 clamp(40px,5.6vw,76px)/.95 Fraunces,Georgia,serif;letter-spacing:-.02em}.grande b small{font-size:clamp(23px,.38em,30px);line-height:1.1;letter-spacing:-.005em;white-space:nowrap}.grande b small:empty{display:none}
-.grande p{margin-top:16px}.grande strong{display:block;font-weight:600}.grande p span{display:block;margin-top:3px;font-weight:500}
+.grande p{margin-top:16px}.grande .tasto{margin-top:20px}.tasto.scuro{background:#1b1408;color:#f3dfb4;border-color:#1b1408}.tasto.scuro:hover{background:#33260f;border-color:#33260f}.tasto[hidden]{display:none}.grande .tasto:focus-visible{outline-color:#1b1408}.lista .biglietti{display:inline-block;padding:8px 0;color:var(--oro);font-weight:500;text-underline-offset:4px}.grande strong{display:block;font-weight:600}.grande p span{display:block;margin-top:3px;font-weight:500}
 .lista{list-style:none;margin:0;padding:0}
 .lista li{display:grid;grid-template-columns:8.6em 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--filo)}
 .lista time{font:400 19px/1.35 Fraunces,Georgia,serif;color:var(--oro)}.lista time small{display:block;margin-top:3px;font-size:16px;line-height:1.5}@media(max-width:860px){.lista time small{display:inline;margin-left:.7em}}

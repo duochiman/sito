@@ -15,7 +15,7 @@ tutti('.lista li[data-d],.nt').forEach(e=>{const d=e.dataset.d;for(const [v,s] o
 $('anno').textContent=Math.max(2026,new Date().getFullYear());
 const pr=$('prossimi');if(pr){const o=new Date(),oggi=new Date(o-o.getTimezoneOffset()*6e4).toISOString().slice(0,10),v=JSON.parse(pr.textContent),c=v.find(x=>x.d>=oggi);
  tutti('.nt').forEach(n=>n.classList.toggle('fatta',!n.closest('.finito')&&n.dataset.d<oggi));
- if(c!==v[0]){tutti('[data-p]').forEach(e=>{e.hidden=!c;if(c)e.querySelectorAll('[data-v]').forEach(q=>q.textContent=c[q.dataset.v])});tutti('[data-futuri] li').forEach(l=>{if(!c||l.dataset.d<=c.d)l.remove()})}}
+ if(c!==v[0]){tutti('[data-p]').forEach(e=>{e.hidden=!c;if(c){e.querySelectorAll('[data-v]').forEach(q=>q.textContent=c[q.dataset.v]);const k=e.querySelector('[data-b]');if(k){k.hidden=!c.b;if(c.b)k.href=c.b}}});tutti('[data-futuri] li').forEach(l=>{if(!c||l.dataset.d<=c.d)l.remove()})}}
 // Progetti: la striscia dice in quale dei due capitoli siamo e quanto ne resta
 const cp=document.querySelector('.capitoli');if(cp){const l=[...cp.querySelectorAll('a')].map(e=>[e,$(e.hash.slice(1))]);let g=0;const f=()=>{g=0;const y=innerHeight*.45;let ora=null;for(const[e,s]of l){const r=s.getBoundingClientRect();e.style.setProperty('--p',Math.max(0,Math.min(1,(y-r.top)/r.height)).toFixed(4));if(r.top<=y&&r.bottom>y)ora=e}for(const[e]of l)e===ora?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current');cp.classList.toggle('vino',ora===l[1][0])};addEventListener('scroll',()=>{if(!g)g=requestAnimationFrame(f)},{passive:true});addEventListener('resize',f);f()}
 // il Reel parte quando si vede e si ferma quando esce
