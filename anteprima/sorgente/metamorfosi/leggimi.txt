@@ -1,0 +1,13 @@
+Metamorfosi del violino (pagina Progetti): come nascono i filmati film/metamorfosi/filmato.mp4 (1120x630) e filmato-v.mp4 (540x960), 6,2 s a 60 immagini al secondo.
+
+1. Le immagini vere si calcolano con Blender (prove-3d/meta.py; 45-60 s l'una con due processori). Film di 88 posizioni, 0-87:
+   - dove si muove solo la macchina da presa (0-16, 26-50) bastano le posizioni pari;
+   - durante l'onda d'oro (16-26) servono anche le dispari e le mezze (16.5, 17.5, ...): si ottengono con N=175 e indice doppio, cartelle f_mez e f_mez_v;
+   - durante le foglie servono pari, dispari (51-85) e mezze (51.5-79.5): senza le mezze le foglie piu' veloci diventano trasparenti a meta' strada.
+   python meta/meta.py 1120 630 20 f_meta/%03d.png 88 0,2,4,...        (verticale: VERT=1, 540 960)      SOGLIA=.06
+   python meta/meta.py 1120 630 20 f_mez/%03d.png 175 33,35,...,51,103,105,...,159
+2. rife.py: le immagini intermedie le fa la rete RIFE 4.6 (modello di github.com/nihui/rife-ncnn-vulkan, licenza MIT, con il pacchetto Python ncnn, solo processore). Su un'immagine vera tenuta da parte: 37-38 dB dove si muove la macchina da presa.
+3. sintesi.py o|v cartella : 372 immagini a passo costante; nell'ultimo secondo il tempo rallenta fino a fermarsi, cosi' le foglie non si bloccano di colpo. Rifa' solo quelle che hanno vicini nuovi.
+4. codifica.py o|v cartella uscita.mp4 crf : pareggia la nitidezza e codifica in H.264 (crf 20 orizzontale, 23 verticale).
+5. filmato.webp e filmato-v.webp sono la prima immagine: si vede finche' il filmato non parte.
+I 88 fotogrammi di film/metamorfosi e i 45 di metamorfosi-v restano come riserva, se il telefono non fa partire i filmati (riserva.py ha rifatto quelli che erano ricavati).
